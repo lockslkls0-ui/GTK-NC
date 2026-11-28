@@ -1,6 +1,7 @@
 extends Node2D
 
 const AccueilScript = preload("res://ui/MenuAccueil.gd")
+const BrumeScript = preload("res://monde/BrouillardDecouverte.gd")
 var menu_accueil = null
 
 const EscouadeScript = preload("res://monde/EscouadeEtVagues.gd")
@@ -88,7 +89,8 @@ func _ready():
             veh.vehicules[iv].position = joueur.position + Vector2(85.0 * (iv + 1), 40.0)
     nuit_overlay = CanvasModulate.new(); nuit_overlay.visible = false; add_child(nuit_overlay)
     lumieres = LumieresScript.new(); add_child(lumieres)
-    hud = HudScript.new(); add_child(hud)
+    hud = HudScript.new(); add_child(BrumeScript.new())
+    add_child(hud)
     if hud.get("save_panel") != null: hud.save_panel.main_ref = self
     if hud.get("respawn_panel") != null: hud.respawn_panel.main_ref = self
     hud.btn_aide.connect("pressed", self, "_toggle_aide")
@@ -116,7 +118,7 @@ func _toggle_carte():
 
 func generer_caisses(nb : int):
     for i in range(nb):
-        var c = Polygon2D.new()
+        var c = Node2D.new()
         c.position = Vector2(75, 55) if i == 0 else Vector2(rand_range(-2800, 3200), rand_range(-4500, 2800))
         var vis = Polygon2D.new()
         vis.polygon = PoolVector2Array([Vector2(-15,-15), Vector2(15,-15), Vector2(15,15), Vector2(-15,15)])
@@ -325,7 +327,9 @@ func _input(event):
     elif event is InputEventKey and event.pressed:
         match event.scancode:
             KEY_ESCAPE: _toggle_aide()
-            KEY_TAB: hud.msg_label.text = armes.changer_arme()
+            KEY_TAB:
+                hud.msg_label.text = armes.changer_arme()
+                joueur.maj_visuel_arme(armes.arme_idx)
             KEY_V:
                 if not joueur.en_vehicule: hud.msg_label.text = bat.basculer(joueur)
             KEY_C:

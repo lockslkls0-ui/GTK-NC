@@ -55,16 +55,22 @@ func tirer(origine : Vector2, dir : Vector2, parent_node : Node2D, liste_proj : 
     if arme_idx == 0:
         cooldown = 0.22
         creer_balle(origine, dir, 1.2, 35, Color(1.0, 0.9, 0.2), parent_node, liste_proj)
-    elif arme_idx == 3 or arme_idx == 4:
+    elif arme_idx == 2:
         cooldown = 0.65
         for a in [-0.22, -0.11, 0.0, 0.11, 0.22]:
             creer_balle(origine, dir.rotated(a), 0.45, 28, Color(1.0, 0.65, 0.15), parent_node, liste_proj)
-    elif arme_idx == 3 or arme_idx == 4:
+    elif arme_idx == 3:
+        cooldown = 0.38
+        creer_balle(origine, dir, 1.6, 65, Color(0.95, 0.85, 0.4), parent_node, liste_proj)
+    elif arme_idx == 4:
         cooldown = 0.11
         creer_balle(origine, dir.rotated(rand_range(-0.05, 0.05)), 1.3, 28, Color(1.0, 0.95, 0.3), parent_node, liste_proj)
-    elif arme_idx == 5 or arme_idx == 6:
-        cooldown = 0.90
+    elif arme_idx == 5:
+        cooldown = 0.85
         creer_balle(origine, dir, 2.2, 140, Color(0.2, 0.95, 1.0), parent_node, liste_proj)
+    elif arme_idx == 6:
+        cooldown = 1.10
+        creer_balle(origine, dir, 1.8, 220, Color(1.0, 0.35, 0.1), parent_node, liste_proj)
     return ""
 
 func creer_balle(pos : Vector2, dir : Vector2, vie : float, degats : int, coul : Color, parent_node : Node2D, liste_proj : Array):

@@ -8,6 +8,25 @@ func charger_tex(chemin : String) -> ImageTexture:
 
 var corps_visuel : Node2D
 var lampe : Polygon2D
+var arme_vis : Polygon2D
+
+func maj_visuel_arme(idx : int):
+    if arme_vis == null: return
+    var p := PoolVector2Array()
+    if idx == 1:
+        p.append(Vector2(6, -2)); p.append(Vector2(28, -4)); p.append(Vector2(32, 0)); p.append(Vector2(26, 3)); p.append(Vector2(6, 2))
+        arme_vis.color = Color(0.85, 0.90, 0.96)
+    elif idx == 0:
+        p.append(Vector2(6, -2)); p.append(Vector2(18, -2)); p.append(Vector2(18, 2)); p.append(Vector2(6, 2))
+        arme_vis.color = Color(0.20, 0.22, 0.26)
+    elif idx == 5:
+        p.append(Vector2(4, -2)); p.append(Vector2(34, -2)); p.append(Vector2(34, 2)); p.append(Vector2(4, 2))
+        arme_vis.color = Color(0.18, 0.72, 0.92)
+    else:
+        p.append(Vector2(4, -2.5)); p.append(Vector2(26, -2.5)); p.append(Vector2(26, 2.5)); p.append(Vector2(4, 2.5))
+        arme_vis.color = Color(0.45, 0.28, 0.14)
+    arme_vis.polygon = p
+
 var cam : Camera2D
 var speed := 340.0
 var _cd_sol := 0.0
@@ -23,7 +42,7 @@ func _ready():
     lampe = Polygon2D.new()
     lampe.visible = false
     add_child(lampe)
-    corps_visuel = Polygon2D.new()
+    corps_visuel = Node2D.new()
     var veste = Polygon2D.new()
     corps_visuel.add_child(veste)
     var tete = Polygon2D.new()
@@ -33,6 +52,7 @@ func _ready():
     veste.color = Color(0.16, 0.58, 0.34)
     tete.polygon = PoolVector2Array([Vector2(-6, -7), Vector2(7, -7), Vector2(7, 7), Vector2(-6, 7)])
     tete.position = Vector2(3, 0); tete.color = Color(0.30, 0.17, 0.10)
+    arme_vis = Polygon2D.new(); arme_vis.position = Vector2(2, 9); corps_visuel.add_child(arme_vis); maj_visuel_arme(0)
     add_child(corps_visuel)
     var col = CollisionShape2D.new()
     var sh = CircleShape2D.new()
@@ -44,6 +64,12 @@ func _ready():
     cam.zoom = Vector2(0.85, 0.85)
     add_child(cam)
 
+func _pt_dans_tri(p : Vector2, a : Vector2, b : Vector2, c : Vector2) -> bool:
+    var d1 := (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y)
+    var d2 := (p.x - c.x) * (b.y - c.y) - (b.x - c.x) * (p.y - c.y)
+    var d3 := (p.x - a.x) * (c.y - a.y) - (c.x - a.x) * (p.y - a.y)
+    return not ((d1 < 0.0 or d2 < 0.0 or d3 < 0.0) and (d1 > 0.0 or d2 > 0.0 or d3 > 0.0))
+
 func _est_dans_eau(p : Vector2, carte) -> bool:
     for rv in carte.toutes_rivieres:
         var a := Array(rv)
@@ -52,7 +78,7 @@ func _est_dans_eau(p : Vector2, carte) -> bool:
         var a := Array(t)
         if a.pop_front().distance_squared_to(p) < 2500000.0:
             var poly : PoolVector2Array = a.pop_front()
-            if Geometry.is_point_in_polygon(p, poly): return false
+            if poly.size() == 3 and _pt_dans_tri(p, poly[0], poly[1], poly[2]): return false
     return true
 
 func _sur_route(p : Vector2, carte) -> bool:
@@ -88,7 +114,7 @@ func _physics_process(delta):
             if _cd_sol <= 0.0 and carte != null:
                 _cd_sol = 0.22
                 if est_bat: _mult_sol = 1.0 if _est_dans_eau(position + fwd * 28.0, carte) else 0.0
-                else: _mult_sol = 1.0 if _sur_route(position, carte) else 0.50
+                else: _mult_sol = 0.88
             v_eff = v_act * _mult_sol
             move_and_slide(fwd * v_eff)
             vehicule_ref.position = position
