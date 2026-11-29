@@ -5,7 +5,7 @@ var geo = null
 const AccueilScript = preload("res://ui/MenuAccueil.gd")
 const TactileScript = preload("res://ui/ControlesTactiles.gd")
 const BrumeScript = preload("res://monde/BrouillardDecouverte.gd")
-const MeteoScript = preload("res://monde/MeteoAmbianceNC.gd")
+const MeteoScript = preload("res://monde/MeteoAmbianceNC.gd"); const AmbSonScript = preload("res://monde/AmbianceSonoreNC.gd")
 var menu_accueil = null
 
 const EscouadeScript = preload("res://monde/EscouadeEtVagues.gd")
@@ -75,7 +75,7 @@ func _ready():
 	bat = BatimentsScript.new(); bat.z_index = 7; add_child(bat)
 	pop = PopScript.new(); pop.z_index = 9; add_child(pop); pop.peupler(); add_child(EscouadeScript.new())
 	monde = MondeScript.new(); monde.z_index = 7; add_child(monde); monde.initialiser_trafic(carte.points_routes, carte.lieux_nommes, carte.tous_pois)
-	audio = AudioScript.new(); add_child(audio)
+	audio = AudioScript.new(); add_child(audio); var amb_s = AmbSonScript.new(); amb_s.name = "AmbianceSonoreNC"; add_child(amb_s)
 	eco = EcoScript.new(); add_child(eco)
 	pnj = PnjScript.new(); pnj.z_index = 9; add_child(pnj)
 	chunks = ChunksScript.new(); add_child(chunks)
@@ -172,7 +172,7 @@ func _physics_process(delta):
 	if Input.is_key_pressed(KEY_SPACE) and armes.cooldown <= 0 and not hud.aide_panel.visible and not hud.carte_panel.visible:
 		var dir_tir := Vector2.RIGHT.rotated(joueur.corps_visuel.rotation) if (OS.get_name() == "Android" or OS.get_name() == "iOS") else (get_global_mouse_position() - joueur.position).normalized()
 		var err = armes.tirer(joueur.position, dir_tir, self, projectiles)
-		if err == "": audio.p_tir.play()
+		if err == "": (get_node("AmbianceSonoreNC").jouer_machette() if (armes.arme_idx == 1 and has_node("AmbianceSonoreNC")) else audio.p_tir.play())
 		else: hud.flash_msg(err)
 	if false and est_nuit:
 		spawn_timer -= delta
@@ -325,7 +325,7 @@ func _input(event):
 			elif armes.cooldown <= 0:
 				var dir_tir := Vector2.RIGHT.rotated(joueur.corps_visuel.rotation) if (OS.get_name() == "Android" or OS.get_name() == "iOS") else (get_global_mouse_position() - joueur.position).normalized()
 				var err = armes.tirer(joueur.position, dir_tir, self, projectiles)
-				if err == "": audio.p_tir.play()
+				if err == "": (get_node("AmbianceSonoreNC").jouer_machette() if (armes.arme_idx == 1 and has_node("AmbianceSonoreNC")) else audio.p_tir.play())
 				else: hud.flash_msg(err)
 		elif false and event.button_index == BUTTON_RIGHT and not hud.aide_panel.visible and not joueur.en_vehicule:
 			if outil == 1 and bois >= 10:

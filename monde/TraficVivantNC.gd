@@ -9,7 +9,7 @@ var _init_flotte := false
 
 func initialiser(_routes_src : Array):
     OS.low_processor_usage_mode = true
-    Engine.target_fps = 30
+    Engine.target_fps = 24
     var f = File.new()
     if f.open("res://triangulation/nc_reseau_arbres.bin", File.READ) != OK: return
     var nr : int = f.get_32(); var nb : int = f.get_32(); var nrv : int = f.get_32(); var na : int = f.get_32()
@@ -82,12 +82,14 @@ func _input(event):
     if event is InputEventMouseButton and event.pressed and event.button_index == BUTTON_LEFT:
         if _couper_arbre(m, j):
             m.gagner_xp(12.0, "Récolte de bois")
-            if m.get("audio") != null: m.audio.p_ok.play()
+            if m.has_node("AmbianceSonoreNC"): m.get_node("AmbianceSonoreNC").jouer_hache()
+            elif m.get("audio") != null: m.audio.p_ok.play()
             get_tree().set_input_as_handled()
     elif event is InputEventKey and event.pressed and not event.echo and event.scancode == KEY_C:
         if _couper_arbre(m, j):
             m.gagner_xp(12.0, "Récolte de bois")
-            if m.get("audio") != null: m.audio.p_ok.play()
+            if m.has_node("AmbianceSonoreNC"): m.get_node("AmbianceSonoreNC").jouer_hache()
+            elif m.get("audio") != null: m.audio.p_ok.play()
             get_tree().set_input_as_handled()
 
 func _process(delta):
