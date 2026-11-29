@@ -64,7 +64,7 @@ var projectiles = []
 func _ready():
     randomize()
     OS.low_processor_usage_mode = true
-    Engine.target_fps = 24
+    Engine.target_fps = 22
     carte = CarteScript.new(); add_child(carte); carte.construire_carte("res://carte_noumea.json")
     constr = ConstrScript.new(); add_child(constr)
     armes = ArmesScript.new(); add_child(armes)
@@ -302,7 +302,7 @@ func pres_dun_batiment() -> bool:
             if carte.grille_bats_rapide.has(cl):
                 for b in carte.grille_bats_rapide[cl]:
                     var ab := Array(b)
-                    if ab.size() >= 1 and ab.pop_front().distance_to(joueur.position) < 135.0: return true
+                    if ab.size() >= 1 and ab.pop_front().distance_to(joueur.position) < 260.0: return true
     return false
 
 func _input(event):
@@ -357,7 +357,7 @@ func _input(event):
                         elif t == 2: joueur.pv = min(joueur.pv_max, joueur.pv + 30.0)
                         elif t == 3: armes.reserve += 35
                         else: bidons += 1; vivres += 2
-                        gagner_xp(20.0, "Coffre fouillé"); audio.p_ok.play(); hud.msg_label.text = "📦 Coffre fouillé !"; break
+                        gagner_xp(20.0, "Coffre fouillé"); audio.p_ok.play(); hud.flash_msg("📦 Coffre fouillé : +Bois / +Métal / +Santé / +Munitions (+20 XP) !"); break
                 if not fait_e:
                     for po in carte.tous_pois:
                         var apo := Array(po); var pp : Vector2 = apo.pop_front()

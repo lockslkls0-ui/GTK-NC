@@ -248,7 +248,7 @@ func construire_carte(_chemin_json : String):
         var cl := str(int(floor(ap.x / 8000.0))) + "_" + str(int(floor(ap.y / 8000.0)))
         if false and not grille_arbres_rapide.has(cl): grille_arbres_rapide[cl] = Array()
         if false: grille_arbres_rapide[cl].append(ar)
-    tous_tris.clear(); points_cotes.clear(); points_routes.clear(); centres_batiments.clear()
+    tous_tris.clear(); points_cotes.clear(); centres_batiments.clear()
     for rb in tous_bats:
         var ab := Array(rb)
         var cb : Vector2 = ab.pop_front()
@@ -518,7 +518,7 @@ func _draw():
     var col_t2 := Color(0.32, 0.54, 0.74)
     var col_t3 := Color(0.76, 0.36, 0.28)
     var ib := 0
-    tous_tris.clear(); points_cotes.clear(); points_routes.clear(); centres_batiments.clear()
+    tous_tris.clear(); points_cotes.clear(); centres_batiments.clear()
     for rb in tous_bats:
         var a := Array(rb)
         var ctr : Vector2 = a.pop_front()

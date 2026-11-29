@@ -23,10 +23,10 @@ func _process(delta):
     var j = m.joueur; var pj : Vector2 = j.position
     var zd : int = _zone_danger(pj)
     _t_vague += delta
-    var delai : float = 55.0 if zd == 2 else 110.0
+    var delai : float = 95.0 if zd == 2 else 150.0
     if zd > 0 and _t_vague >= delai:
         _t_vague = 0.0
-        var nb_en : int = clamp(2 + m.vague, 3, 4) if zd == 2 else 1
+        var nb_en : int = 2 if zd == 2 else 1
         for _i in range(nb_en): m.pop.spawn_ennemi(pj, m.vague)
         m.hud.msg_label.text = "⚠️ Patrouille hostile (" + str(nb_en) + ") repérée dans le secteur !"
     var pl_lib : int = int(j.vehicule_ref.get_meta("places")) - 1 if (j.en_vehicule and j.vehicule_ref != null and j.vehicule_ref.has_meta("places")) else 0
@@ -75,6 +75,7 @@ func _combat_recrues_et_ennemis(m, j, delta):
     for i in range(m.pop.ennemis.size() - 1, -1, -1):
         var en = m.pop.ennemis[i]
         if not is_instance_valid(en): m.pop.ennemis.remove(i); continue
+        if en.position.distance_to(pj) > 1900.0: en.queue_free(); m.pop.ennemis.remove(i); continue
         if float(en.get_meta("hp")) <= 0.0:
             en.queue_free(); m.pop.ennemis.remove(i); m.gagner_xp(25.0, "Attaquant neutralisé"); continue
         var d : float = en.position.distance_to(pj)

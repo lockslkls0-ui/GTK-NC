@@ -10,17 +10,26 @@ func maj_visuel_arme(idx : int):
     if arme_vis == null: return
     var p := PoolVector2Array()
     if idx == 1:
-        p.append(Vector2(6, -2)); p.append(Vector2(28, -4)); p.append(Vector2(32, 0)); p.append(Vector2(26, 3)); p.append(Vector2(6, 2))
-        arme_vis.color = Color(0.85, 0.90, 0.96)
+        p.append(Vector2(6, -2)); p.append(Vector2(29, -4)); p.append(Vector2(33, 0)); p.append(Vector2(27, 3)); p.append(Vector2(6, 2))
+        arme_vis.color = Color(0.86, 0.92, 0.98)
     elif idx == 0:
         p.append(Vector2(6, -2)); p.append(Vector2(18, -2)); p.append(Vector2(18, 2)); p.append(Vector2(6, 2))
-        arme_vis.color = Color(0.20, 0.22, 0.26)
+        arme_vis.color = Color(0.16, 0.18, 0.22)
+    elif idx == 2:
+        p.append(Vector2(4, -3.5)); p.append(Vector2(28, -3.5)); p.append(Vector2(28, 3.5)); p.append(Vector2(4, 3.5))
+        arme_vis.color = Color(0.28, 0.30, 0.34)
+    elif idx == 3:
+        p.append(Vector2(4, -2.2)); p.append(Vector2(31, -2.2)); p.append(Vector2(31, 2.2)); p.append(Vector2(4, 2.2))
+        arme_vis.color = Color(0.36, 0.42, 0.34)
+    elif idx == 4:
+        p.append(Vector2(4, -3.0)); p.append(Vector2(30, -2.5)); p.append(Vector2(30, 2.5)); p.append(Vector2(4, 3.0))
+        arme_vis.color = Color(0.14, 0.16, 0.18)
     elif idx == 5:
-        p.append(Vector2(4, -2)); p.append(Vector2(34, -2)); p.append(Vector2(34, 2)); p.append(Vector2(4, 2))
-        arme_vis.color = Color(0.18, 0.72, 0.92)
+        p.append(Vector2(4, -2.0)); p.append(Vector2(38, -1.8)); p.append(Vector2(38, 1.8)); p.append(Vector2(4, 2.0))
+        arme_vis.color = Color(0.20, 0.78, 0.96)
     else:
-        p.append(Vector2(4, -2.5)); p.append(Vector2(26, -2.5)); p.append(Vector2(26, 2.5)); p.append(Vector2(4, 2.5))
-        arme_vis.color = Color(0.45, 0.28, 0.14)
+        p.append(Vector2(4, -4.5)); p.append(Vector2(28, -4.5)); p.append(Vector2(28, 4.5)); p.append(Vector2(4, 4.5))
+        arme_vis.color = Color(0.24, 0.38, 0.22)
     arme_vis.polygon = p
 
 var cam : Camera2D

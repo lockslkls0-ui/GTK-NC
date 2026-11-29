@@ -3,10 +3,14 @@ extends CanvasLayer
 const TelScript = preload("res://ui/TelephoneClan.gd")
 const RespawnScript = preload("res://ui/EcranReapparition.gd")
 const SaveScript = preload("res://ui/MenuSauvegarde.gd")
+const EnsScript = preload("res://ui/MenuEnseigne.gd")
+var ens_panel : ColorRect
 const CarteProScript = preload("res://ui/CarteEtRadarPro.gd")
 var vue_carte_pro : Control
 var minimap_pro : Control
 var _cd_mm := 0.0
+var _t_msg := 0.0
+var _dernier_txt := ""
 var save_panel : ColorRect
 var respawn_panel : ColorRect
 var tel_panel : ColorRect
@@ -143,11 +147,15 @@ func creer_panneaux():
     tel_panel = TelScript.new(); add_child(tel_panel)
     respawn_panel = RespawnScript.new(); add_child(respawn_panel)
     save_panel = SaveScript.new(); add_child(save_panel)
+    ens_panel = EnsScript.new(); add_child(ens_panel)
 
 func _process(delta):
     if carte_panel != null and carte_panel.visible and vue_carte_pro != null: vue_carte_pro.update()
-    _cd_mm += delta
-    pass
+    if _t_msg > 0.0: _t_msg -= delta
+
+func flash_msg(txt : String, duree : float = 4.0):
+    if msg_label != null: msg_label.text = txt
+    _t_msg = duree
 
 func _maj_bars(arm : float, vh : float):
     if bar_armure != null: bar_armure.value = clamp(arm, 0.0, 100.0)
