@@ -26,8 +26,8 @@ func _ready():
     for n in Array(["machette", "hache", "oiseaux"]): streams[n] = _wav(n, false)
     for nb in Array(["moteur_auto", "moteur_moto", "moteur_bateau", "moteur_helico", "vagues"]): streams[nb] = _wav(nb, true)
     p_moteur = AudioStreamPlayer.new(); p_moteur.volume_db = -8.0; add_child(p_moteur)
-    p_vagues = AudioStreamPlayer.new(); p_vagues.stream = streams["vagues"]; p_vagues.volume_db = -14.0; add_child(p_vagues)
-    p_oiseaux = AudioStreamPlayer.new(); p_oiseaux.stream = streams["oiseaux"]; p_oiseaux.volume_db = -11.0; add_child(p_oiseaux)
+    p_vagues = AudioStreamPlayer.new(); p_vagues.stream = streams["vagues"]; p_vagues.volume_db = -18.0; add_child(p_vagues)
+    p_oiseaux = AudioStreamPlayer.new(); p_oiseaux.stream = streams["oiseaux"]; p_oiseaux.volume_db = -20.0; add_child(p_oiseaux)
     p_hache = AudioStreamPlayer.new(); p_hache.stream = streams["hache"]; p_hache.volume_db = -3.0; add_child(p_hache)
     p_machette = AudioStreamPlayer.new(); p_machette.stream = streams["machette"]; p_machette.volume_db = -3.0; add_child(p_machette)
 
@@ -56,6 +56,14 @@ func _process(delta):
         type_actuel = ""; p_moteur.stop()
     _t_amb -= delta
     if _t_amb <= 0.0:
-        _t_amb = 7.5
-        if not m.est_nuit and p_oiseaux.stream != null and not p_oiseaux.playing: p_oiseaux.play()
-        if p_vagues.stream != null and not p_vagues.playing: p_vagues.play()
+        _t_amb = 13.0
+        var pres_mer := false
+        if m.get("carte") != null:
+            for pc in m.carte.points_cotes:
+                if pc.distance_squared_to(j.position) < 9000000.0:
+                    pres_mer = true; break
+        if pres_mer and p_vagues.stream != null:
+            if not p_vagues.playing: p_vagues.play()
+        elif p_vagues.playing: p_vagues.stop()
+        if not m.est_nuit and not pres_mer and p_oiseaux.stream != null and not p_oiseaux.playing:
+            p_oiseaux.play()
