@@ -114,9 +114,13 @@ func _toggle_aide():
 	hud.aide_panel.visible = not hud.aide_panel.visible
 	hud.carte_panel.visible = false
 
-func _zoom_plus(): joueur.cam.zoom *= 0.72
+func _zoom_plus():
+	var z_min := 0.35
+	joueur.cam.zoom = Vector2(max(z_min, joueur.cam.zoom.x * 0.72), max(z_min, joueur.cam.zoom.y * 0.72))
 
-func _zoom_moins(): joueur.cam.zoom *= 1.40
+func _zoom_moins():
+	var z_max := 2.6 if (OS.get_name() == "Android" or OS.get_name() == "iOS") else 85.0
+	joueur.cam.zoom = Vector2(min(z_max, joueur.cam.zoom.x * 1.40), min(z_max, joueur.cam.zoom.y * 1.40))
 
 func _toggle_carte():
 	hud.carte_panel.visible = not hud.carte_panel.visible
@@ -281,7 +285,7 @@ func gerer_combat(delta):
 			projectiles.remove(i)
 	for k in range(pop.ennemis.size() - 1, -1, -1):
 		var en2 = pop.ennemis[k]; var cd = en2.get_meta("cd") - delta; en2.set_meta("cd", cd); en2.look_at(joueur.position)
-		en2.move_and_slide((joueur.position - en2.position).normalized() * (245.0 + vague * 15.0))
+		pass
 		if en2.get_meta("arme") and en2.position.distance_to(joueur.position) < 420.0 and cd <= 0:
 			en2.set_meta("cd", 1.8)
 			armes.creer_balle(en2.position, (joueur.position - en2.position).normalized(), 1.0, 10, Color(1.0, 0.2, 0.2), self, projectiles)
@@ -335,8 +339,8 @@ func _input(event):
 				hud.flash_msg("🔫 Tourelle installée ! (-15 bois, -15 métal)")
 			else:
 				hud.flash_msg("❌ Ressources insuffisantes pour construire (Outil " + str(outil) + ") !")
-		elif event.button_index == BUTTON_WHEEL_UP: joueur.cam.zoom *= 0.75
-		elif event.button_index == BUTTON_WHEEL_DOWN: joueur.cam.zoom *= 1.35
+		elif event.button_index == BUTTON_WHEEL_UP: _zoom_plus()
+		elif event.button_index == BUTTON_WHEEL_DOWN: _zoom_moins()
 	elif event is InputEventKey and event.pressed:
 		match event.scancode:
 			KEY_ESCAPE: _toggle_aide()
@@ -460,3 +464,8 @@ func arme_ou_hache_proche() -> bool:
 	for en in pop.ennemis:
 		if en.position.distance_to(joueur.position) < 450.0: return false
 	return true
+
+func _notification(what):
+	if what == MainLoop.NOTIFICATION_WM_FOCUS_OUT or what == MainLoop.NOTIFICATION_APP_PAUSED:
+		if hud != null and hud.get("save_panel") != null and (menu_accueil == null or not menu_accueil.visible):
+			hud.save_panel._on_save()

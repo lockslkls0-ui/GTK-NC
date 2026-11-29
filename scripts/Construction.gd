@@ -13,8 +13,40 @@ func _ready():
 func poser_structure(_p, _t, _b):
     return 0
 
+
+func poser_devant_joueur_mobile():
+    var m = get_parent()
+    if m == null or m.get("joueur") == null or mode_build == 0: return
+    var j = m.joueur
+    if j.en_vehicule: return
+    var cout := 10 if mode_build == 1 else (25 if mode_build == 2 else 40)
+    if m.bois < cout:
+        m.hud.flash_msg("❌ Pas assez de bois (" + str(m.bois) + "/" + str(cout) + ")"); return
+    m.bois -= cout
+    var pos : Vector2 = j.position + Vector2.RIGHT.rotated(j.corps_visuel.rotation) * 78.0
+    var bat := StaticBody2D.new(); bat.position = pos; bat.collision_layer = 2; bat.collision_mask = 1
+    var col := CollisionShape2D.new(); var sh := RectangleShape2D.new()
+    if mode_build == 2:
+        sh.extents = Vector2(44, 7); col.position = Vector2(0, -37); col.shape = sh; bat.add_child(col)
+        var c_g := CollisionShape2D.new(); var s_g := RectangleShape2D.new(); s_g.extents = Vector2(7, 44); c_g.position = Vector2(-37, 0); c_g.shape = s_g; bat.add_child(c_g)
+        var c_d := CollisionShape2D.new(); var s_d := RectangleShape2D.new(); s_d.extents = Vector2(7, 44); c_d.position = Vector2(37, 0); c_d.shape = s_d; bat.add_child(c_d)
+        dernier_abri = pos; a_un_abri = true
+    else:
+        var ext_p := Vector2(9, 34) if vertical else Vector2(34, 9)
+        sh.extents = ext_p if mode_build == 1 else Vector2(22, 22)
+        col.shape = sh; bat.add_child(col)
+    add_child(bat)
+    var pv_i := 1200.0 if mode_build == 1 else (2500.0 if mode_build == 2 else 1800.0)
+    constructions.append({"type": mode_build, "pos": pos, "vert": vertical, "ouvert": false, "pv": pv_i, "pv_max": pv_i, "bat": bat, "col": col, "cd": 0.0, "ang": 0.0})
+    if m.get("audio") != null: m.audio.p_ok.play()
+    if mode_build == 2:
+        if m.hud.get("save_panel") != null: m.hud.save_panel._on_save()
+        if m.get("geo") != null: m.geo.ajouter_influence(pos, 8.0, "Faré relais")
+    m.hud.flash_msg("✅ Construction posée devant toi ! Bois : " + str(m.bois))
+    update()
+
 func _cible(j) -> Vector2:
-    var p : Vector2 = get_global_mouse_position()
+    var p : Vector2 = (j.position + Vector2.RIGHT.rotated(j.corps_visuel.rotation) * 78.0) if (OS.get_name() == "Android" or OS.get_name() == "iOS") else get_global_mouse_position()
     if p.distance_to(j.position) > 220.0:
         p = j.position + (p - j.position).normalized() * 220.0
     return p
@@ -125,7 +157,7 @@ func _process(delta):
                 var t_vol : float = cible_en.position.distance_to(p_t) / 1050.0
                 var dir_t : Vector2 = ((cible_en.position + v_en * t_vol) - p_t).normalized(); c_item["ang"] = dir_t.angle()
                 if c_item["cd"] <= 0.0:
-                    c_item["cd"] = 0.28; m.armes.tirer(p_t + dir_t * 32.0, dir_t, true, 65.0)
+                    c_item["cd"] = 0.28; m.armes.creer_balle(p_t + dir_t * 32.0, dir_t, 1.3, 65, Color(1.0, 0.90, 0.25), m, m.projectiles)
                 update()
         for en2 in m.pop.ennemis:
             if is_instance_valid(en2) and en2.position.distance_squared_to(p_t) < 4200.0: c_item["pv"] -= 12.0 * delta

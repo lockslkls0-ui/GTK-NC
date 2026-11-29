@@ -82,7 +82,7 @@ func _ready():
     minimap_pro.rect_size = Vector2(165, 165)
     minimap_pro.rect_clip_content = true
     minimap_pro.charger_silhouette()
-    add_child(minimap_pro)
+    add_child(minimap_pro); minimap_pro.raise()
     creer_panneaux()
 
 func creer_jauge(pos : Vector2, w : float, coul : Color) -> ColorRect:
@@ -142,7 +142,7 @@ func creer_panneaux():
     vue_carte_pro = CarteProScript.new()
     vue_carte_pro.est_grande_carte = true
     vue_carte_pro.rect_size = Vector2(700, 440)
-    vue_carte_pro.tris_terre = minimap_pro.tris_terre
+    vue_carte_pro.charger_silhouette()
     carte_panel.add_child(vue_carte_pro)
     ajouter_ville("📍 Îles Bélep", Vector2(75, 42)); ajouter_ville("📍 Koumac", Vector2(145, 88)); ajouter_ville("📍 [F2] Koné / Pouembout", Vector2(210, 160)); ajouter_ville("📍 Poindimié", Vector2(315, 155)); ajouter_ville("📍 [F3] Bourail", Vector2(295, 238)); ajouter_ville("📍 La Foa", Vector2(382, 272)); ajouter_ville("📍 Dumbéa / Païta", Vector2(432, 302)); ajouter_ville("📍 [F1] Nouméa (QG)", Vector2(455, 336)); ajouter_ville("📍 [F4] Île des Pins", Vector2(525, 396)); ajouter_ville("📍 Ouvéa", Vector2(448, 112)); ajouter_ville("📍 [F6] Lifou (Loyauté)", Vector2(505, 160)); ajouter_ville("📍 Maré", Vector2(582, 222))
     add_child(carte_panel)
