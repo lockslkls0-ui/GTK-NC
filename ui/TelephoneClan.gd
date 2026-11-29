@@ -30,19 +30,19 @@ func _btn_gps(txt : String, pos : Vector2, cat : String):
     b.connect("pressed", self, "_gps_vers", args); add_child(b)
 
 func _gps_vers(cat_v : String):
-    var m = get_tree().get_root().get_node_or_null("Main")
-    if m == null or m.get("carte") == null: return
+    var m = get_parent().get_parent() if get_parent() != null else null
+    if m == null or m.get("joueur") == null: m = get_tree().get_root().get_node_or_null("Main")
+    if m == null or m.get("joueur") == null: return
     var pj : Vector2 = m.joueur.position
     var best_pos := Vector2.ZERO; var best_nom := ""; var d_min := 1e18
-    var src_pois : Array = m.carte.tous_pois
-    if src_pois.empty():
-        var fp = File.new()
-        if fp.open("res://pois_nc.json", File.READ) == OK:
-            var jp = JSON.parse(fp.get_as_text()); fp.close()
-            if jp.error == OK and typeof(jp.result) == TYPE_DICTIONARY:
-                for p in jp.result.get("pois", Array()):
-                    var it := Array(); it.append(Vector2(float(p["x"]), float(p["y"]))); it.append(str(p["cat"])); it.append(str(p["nom"]))
-                    src_pois.append(it)
+    var src_pois := Array()
+    var fp = File.new()
+    if fp.open("res://pois_nc.json", File.READ) == OK:
+        var jp = JSON.parse(fp.get_as_text()); fp.close()
+        if jp.error == OK and typeof(jp.result) == TYPE_DICTIONARY:
+            for p in jp.result.get("pois", Array()):
+                var it := Array(); it.append(Vector2(float(p["x"]), float(p["y"]))); it.append(str(p["cat"])); it.append(str(p["nom"]))
+                src_pois.append(it)
     for po in src_pois:
         var a := Array(po)
         if a.size() < 3: continue

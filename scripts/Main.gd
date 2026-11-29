@@ -93,6 +93,7 @@ func _ready():
     nuit_overlay = CanvasModulate.new(); nuit_overlay.visible = false; add_child(nuit_overlay)
     lumieres = LumieresScript.new(); add_child(lumieres); add_child(MeteoScript.new())
     hud = HudScript.new(); var br := BrumeScript.new(); br.name = "BrouillardDecouverte"; add_child(br)
+    geo = GeoScript.new(); geo.name = "GeopolitiqueNC"; add_child(geo)
     add_child(hud)
     if hud.get("save_panel") != null: hud.save_panel.main_ref = self
     if hud.get("respawn_panel") != null: hud.respawn_panel.main_ref = self
@@ -419,6 +420,8 @@ func _input(event):
                     if not a.get_meta("recrute") and joueur.position.distance_to(a.position) < 380.0:
                         a.set_meta("recrute", true); if a.has_meta("cible_feu"): a.remove_meta("cible_feu"); audio.p_ok.play(); gagner_xp(30.0, "Cousin recruté"); if geo != null: geo.ajouter_influence(joueur.position, 10.0, "Ralliement")
                         hud.flash_msg("🤝 Cousin / Allié recruté dans ton équipe !"); break
+            KEY_N:
+                if geo != null: geo.basculer_panneau()
             KEY_P:
                 hud.tel_panel.visible = not hud.tel_panel.visible
             999992: pass

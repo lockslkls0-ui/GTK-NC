@@ -34,6 +34,7 @@ var aide_panel : ColorRect
 var lunette_panel : ColorRect
 var btn_aide : Button
 var btn_carte : Button
+var btn_geo : Button
 var btn_zoom_in : Button
 var btn_zoom_out : Button
 var cur_m_s := PoolVector2Array()
@@ -60,7 +61,8 @@ func _ready():
 
     msg_label = Label.new(); msg_label.rect_position = Vector2(22, 148); msg_label.add_color_override("font_color", Color(0.35, 1.0, 0.65)); add_child(msg_label)
     btn_aide = Button.new(); btn_aide.text = "⚙️ Commandes [Échap]"; btn_aide.focus_mode = Control.FOCUS_NONE; btn_aide.rect_position = Vector2(835, 14); btn_aide.rect_size = Vector2(165, 34); add_child(btn_aide)
-    btn_carte = Button.new(); btn_carte.text = "🗺️ Carte NC [M]"; btn_carte.focus_mode = Control.FOCUS_NONE; btn_carte.rect_position = Vector2(835, 54); btn_carte.rect_size = Vector2(165, 34); add_child(btn_carte)
+    btn_carte = Button.new(); btn_carte.text = "🗺️ Carte NC [M]"; btn_carte.focus_mode = Control.FOCUS_NONE; btn_carte.rect_position = Vector2(835, 54); btn_carte.rect_size = Vector2(115, 34); add_child(btn_carte)
+    btn_geo = Button.new(); btn_geo.text = "🏴 [N]"; btn_geo.focus_mode = Control.FOCUS_NONE; btn_geo.rect_position = Vector2(952, 54); btn_geo.rect_size = Vector2(48, 34); btn_geo.connect("pressed", self, "_clic_geo"); add_child(btn_geo)
     btn_zoom_in = Button.new(); btn_zoom_in.text = "🔍+"; btn_zoom_in.focus_mode = Control.FOCUS_NONE; btn_zoom_in.rect_position = Vector2(1008, 14); btn_zoom_in.rect_size = Vector2(48, 34); add_child(btn_zoom_in)
     btn_zoom_out = Button.new(); btn_zoom_out.text = "🔭-"; btn_zoom_out.focus_mode = Control.FOCUS_NONE; btn_zoom_out.rect_position = Vector2(1008, 54); btn_zoom_out.rect_size = Vector2(48, 34); add_child(btn_zoom_out)
     var rbg = ColorRect.new(); rbg.color = Color(0.02, 0.18, 0.12, 0.88); rbg.rect_position = Vector2(835, 100); rbg.rect_size = Vector2(165, 165); add_child(rbg)
@@ -113,7 +115,7 @@ func creer_panneaux():
 
     aide_panel = ColorRect.new(); aide_panel.color = Color(0.06, 0.09, 0.14, 0.96); aide_panel.rect_position = Vector2(190, 140); aide_panel.rect_size = Vector2(760, 440); aide_panel.visible = false
     var txt = Label.new(); txt.rect_position = Vector2(24, 20)
-    txt.text = "⚙️ COMMANDES OFFICIELLES — GTK-NC (NOUVELLE-CALÉDONIE)\n\n🏃 [ZQSD] ou Flèches : Se déplacer / Conduire / Naviguer | ⚡ [Maj] : Sprint\n🪓 [Clic Gauche] (près d'un arbre) : Couper l'arbre (+5 bois, +12 XP)\n🔫 [Clic Gauche] (visée) ou [Espace] : Tirer | 🔄 [R] : Recharger / Revivre\n🔀 [Tab] : Changer d'arme (5 armes) | 💣 [X] : Poser une bombe (Onde de choc)\n🛖 [1 / 2 / 3] + [Clic Droit] : Construire (1: Palissade | 2: Cabane | 3: Tourelle)\n📦 [E] : Fouiller coffre / Magasin / Station / Dispensaire / Gendarmerie\n🗣️ [Y] : Parler au PNJ & Valider la mission (après action sur le terrain)\n🚙 [F] : Monter / Descendre véhicule ou bateau | ⛽ [T] : Plein & Réparation\n🤝 [G] : Recruter un cousin proche | 📱 [P] : Téléphone/Radio (Parachutage)\n🔥 [B] : Briquet (Feu de camp) | 🔦 [U] : Lampe torche | 🥫 [C] : Manger vivres\n🏠 [K] : Coffre QG | 🪜 [L] : Échelle toit | 🚪 [V] : Entrer | 🗺️ [M] : Carte NC"
+    txt.text = "⚙️ COMMANDES OFFICIELLES — GTK-NC (NOUVELLE-CALÉDONIE)\n\n🏃 [ZQSD] ou Flèches : Se déplacer / Conduire / Naviguer | ⚡ [Maj] : Sprint\n🪓 [Clic Gauche] (près d'un arbre) : Couper l'arbre (+5 bois, +12 XP)\n🔫 [Clic Gauche] (visée) ou [Espace] : Tirer | 🔄 [R] : Recharger / Revivre\n🔀 [Tab] : Changer d'arme (5 armes) | 💣 [X] : Poser une bombe (Onde de choc)\n🛖 [1 / 2 / 3] + [Clic Droit] : Construire (1: Palissade | 2: Cabane | 3: Tourelle)\n📦 [E] : Fouiller coffre / Magasin / Station / Dispensaire / Gendarmerie\n🗣️ [Y] : Parler au PNJ & Valider la mission (après action sur le terrain)\n🚙 [F] : Monter / Descendre véhicule ou bateau | ⛽ [T] : Plein & Réparation\n🤝 [G] : Recruter un cousin proche | 📱 [P] : Téléphone/Radio (Parachutage)\n🔥 [B] : Briquet (Feu de camp) | 🔦 [U] : Lampe torche | 🥫 [C] : Manger vivres\n🏠 [K] : Coffre QG | 🪜 [L] : Échelle toit | 🚪 [V] : Entrer | 🗺️ [M] : Carte NC | 🏴 [N] : Réseau Géopolitique (33 Communes)"
     aide_panel.add_child(txt); add_child(aide_panel)
 
     carte_panel = ColorRect.new(); carte_panel.color = Color(0.04, 0.24, 0.36, 0.95); carte_panel.rect_position = Vector2(160, 120); carte_panel.rect_size = Vector2(700, 440); carte_panel.visible = false
@@ -156,6 +158,10 @@ func _process(delta):
 func flash_msg(txt : String, duree : float = 4.0):
     if msg_label != null: msg_label.text = txt
     _t_msg = duree
+
+func _clic_geo():
+    var m = get_parent()
+    if m != null and m.get("geo") != null: m.geo.basculer_panneau()
 
 func _maj_bars(arm : float, vh : float):
     if bar_armure != null: bar_armure.value = clamp(arm, 0.0, 100.0)
