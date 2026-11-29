@@ -29,7 +29,7 @@ func creer_humain(coul : Color) -> Node2D:
 
 func peupler():
     for j in range(45):
-        var a = KinematicBody2D.new(); a.collision_layer = 4; a.collision_mask = 2
+        var a = KinematicBody2D.new(); a.collision_layer = 4; a.collision_mask = 3
         a.position = Vector2(rand_range(-650, 650), rand_range(-650, 650)) if j < 15 else Vector2(rand_range(-2500, 2800), rand_range(-3500, 2200))
         var peau_c := Color(0.30, 0.17, 0.10) if j % 2 == 0 else Color(0.92, 0.78, 0.66)
         var tenue_c := Color(0.18, 0.68, 0.36) if j % 3 == 0 else (Color(0.22, 0.55, 0.88) if j % 3 == 1 else Color(0.92, 0.74, 0.20))
@@ -57,6 +57,7 @@ func spawn_ennemi(pos_joueur : Vector2, vague : int):
     var en = KinematicBody2D.new(); var ang = rand_range(0, TAU)
     en.position = pos_joueur + Vector2(cos(ang), sin(ang)) * 520.0
     en.add_child(creer_humain_style(Color(0.92, 0.78, 0.66), Color(0.08, 0.08, 0.10), true))
+    en.collision_layer = 8; en.collision_mask = 3
     var col = CollisionShape2D.new(); var sh = CircleShape2D.new(); sh.radius = 15.0; col.shape = sh; en.add_child(col)
     en.set_meta("hp", 75 + vague * 20); en.set_meta("hp_max", 75 + vague * 20); en.set_meta("cd", 0.0); en.set_meta("arme", randf() < 0.55)
     add_child(en); ennemis.append(en)

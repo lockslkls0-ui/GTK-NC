@@ -60,4 +60,4 @@ static func construire_reseau(parent : Node2D):
     var mat := CanvasItemMaterial.new()
     var mt := MeshInstance2D.new(); mt.mesh = st_trot.commit(); mt.material = mat; mt.z_index = 1; parent.add_child(mt)
     var mr := MeshInstance2D.new(); mr.mesh = st_r.commit(); mr.material = mat; mr.z_index = 2; parent.add_child(mr)
-    var mb := MeshInstance2D.new(); mb.mesh = st_b.commit(); mb.material = mat; mb.z_index = 3; parent.add_child(mb)
+    var mb := MeshInstance2D.new(); mb.mesh = st_b.commit(); mb.material = mat; mb.z_index = 11; parent.add_child(mb)

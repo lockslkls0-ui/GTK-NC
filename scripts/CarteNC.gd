@@ -248,12 +248,14 @@ func construire_carte(_chemin_json : String):
         var cl := str(int(floor(ap.x / 8000.0))) + "_" + str(int(floor(ap.y / 8000.0)))
         if false and not grille_arbres_rapide.has(cl): grille_arbres_rapide[cl] = Array()
         if false: grille_arbres_rapide[cl].append(ar)
+    tous_tris.clear(); points_cotes.clear(); points_routes.clear(); centres_batiments.clear()
     for rb in tous_bats:
         var ab := Array(rb)
         var cb : Vector2 = ab.pop_front()
         var clb := str(int(floor(cb.x / 12000.0))) + "_" + str(int(floor(cb.y / 12000.0)))
         if not grille_bats_rapide.has(clb): grille_bats_rapide[clb] = Array()
         grille_bats_rapide[clb].append(rb)
+    tous_bats.clear()
 
 func recolter_arbre_proche(pos_j : Vector2, rayon : float = 110.0) -> int:
     for i in range(tous_arbres.size() - 1, -1, -1):
@@ -283,7 +285,7 @@ func _process(delta):
     var sc_com = clamp(z_act * 0.85, 1.4, 24.0)
     for lc in labels_communes:
         lc.rect_scale = Vector2(sc_com, sc_com)
-    if j.position.distance_to(dernier_pos_maj) > 250.0 or abs(z_act - dernier_zoom_maj) > 0.15:
+    if j.position.distance_to(dernier_pos_maj) > 140.0 or abs(z_act - dernier_zoom_maj) > 0.15:
         dernier_pos_maj = j.position
         dernier_zoom_maj = z_act
         var cle_s := str(int(floor(j.position.x / 1800.0))) + "_" + str(int(floor(j.position.y / 1800.0)))
@@ -310,7 +312,7 @@ func _process(delta):
                         var a := Array(rb)
                         if a.size() < 2: continue
                         var ctr : Vector2 = a.pop_front(); var dem : Vector2 = a.pop_front()
-                        if ctr.distance_to(j.position) < 1600.0:
+                        if ctr.distance_to(j.position) < 950.0:
                             var sb = StaticBody2D.new(); sb.position = ctr; sb.collision_layer = 2; sb.collision_mask = 1
                             var cs = CollisionShape2D.new(); var sh = RectangleShape2D.new()
                             sh.extents = Vector2(max(dem.x, 8.0), max(dem.y, 8.0))
@@ -516,6 +518,7 @@ func _draw():
     var col_t2 := Color(0.32, 0.54, 0.74)
     var col_t3 := Color(0.76, 0.36, 0.28)
     var ib := 0
+    tous_tris.clear(); points_cotes.clear(); points_routes.clear(); centres_batiments.clear()
     for rb in tous_bats:
         var a := Array(rb)
         var ctr : Vector2 = a.pop_front()

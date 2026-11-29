@@ -105,6 +105,11 @@ func _physics_process(delta):
             var carte = get_parent().get("carte")
             var nom_v : String = str(vehicule_ref.get_meta("nom")) if vehicule_ref.has_meta("nom") else ""
             var est_bat := ("Bateau" in nom_v or "Vedette" in nom_v)
+            var est_hel := ("Hélicoptère" in nom_v or "Helico" in nom_v)
+            if est_hel:
+                z_index = 14; collision_mask = 0
+            else:
+                z_index = 10; collision_mask = 3
             var fwd := Vector2(cos(vehicule_ref.rotation), sin(vehicule_ref.rotation))
             var v_eff : float = v_act
             _cd_sol -= delta

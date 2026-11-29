@@ -67,7 +67,7 @@ func _input(event):
 
 func _process(delta):
     _cd_maj += delta
-    if _cd_maj < 0.25: return
+    if _cd_maj < 0.55: return
     _cd_maj = 0.0
     var m = get_parent().get_parent()
     var j = m.get("joueur") if m != null else null
