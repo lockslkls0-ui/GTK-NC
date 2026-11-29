@@ -115,8 +115,8 @@ func _process(delta):
         for c in communes:
             if c["inf"] >= 50.0: nb_r += 1
             if c["inf"] >= 85.0: nb_l += 1
-        if nb_r > 0:
-            var gf := nb_r * 350 + nb_l * 250; var gb := nb_r * 8
+        if nb_l >= 2:
+            var gf := nb_l * 400; var gb := nb_l * 10
             m.eco.argent += gf; m.bois += gb
             m.hud.flash_msg("💰 Tribut (" + rang_clan(nb_l) + ") : +" + str(gf) + " F & +" + str(gb) + " Bois !")
     _t_raid -= delta

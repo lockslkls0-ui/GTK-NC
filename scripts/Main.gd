@@ -370,7 +370,7 @@ func _input(event):
                         var apo := Array(po)
                         if apo.size() < 3: continue
                         var pp : Vector2 = apo.pop_front()
-                        if pp.distance_to(joueur.position) < 420.0:
+                        if pp.distance_to(joueur.position) < 460.0:
                             var cat : String = apo.pop_front(); var nom_p : String = apo.pop_front(); fait_e = true; monde.mission_action_faite = true; gagner_xp(40.0, nom_p); if geo != null: geo.ajouter_influence(joueur.position, 4.0, nom_p)
                             if cat == "station":
                                 bidons += 1

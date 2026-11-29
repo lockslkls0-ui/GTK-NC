@@ -100,7 +100,7 @@ func _process(delta):
         var k0 := str(int(floor(pj.x / 6000.0))) + "_" + str(int(floor(pj.y / 6000.0)))
         if not grille_lamp.has(k0): grille_lamp[k0] = Array()
         grille_lamp[k0].append(pj + Vector2(85, -45))
-    modulate_nuit.color = Color(0.16, 0.20, 0.30) if m.est_nuit else Color(1, 1, 1)
+    pass
     if j.en_vehicule:
         lum_torche.enabled = false; lum_phare_g.enabled = torche_active; lum_phare_d.enabled = torche_active
         var av : float = j.vehicule_ref.rotation if j.vehicule_ref != null else j.rotation

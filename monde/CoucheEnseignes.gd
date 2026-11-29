@@ -35,7 +35,9 @@ func _draw():
         if a.size() < 3: continue
         var pp : Vector2 = a.pop_front()
         if pp.distance_to(centre) < rayon_vue * 1.4:
-            var cat : String = a.pop_front()
+            var cat : String = a.pop_front(); var nom_e : String = a.pop_front()
+            if police != null and pp.distance_to(centre) < 520.0:
+                draw_string(police, pp + Vector2(-48, -s_ico - 8.0), "[E] " + nom_e, Color(1.0, 0.96, 0.55))
             draw_circle(pp + Vector2(3, 4), s_ico * 1.05, Color(0.03, 0.04, 0.06, 0.55))
             if "hopit" in cat or "pharma" in cat or "med" in cat or "disp" in cat:
                 draw_circle(pp, s_ico, Color(0.88, 0.14, 0.16)); draw_circle(pp, s_ico * 0.84, Color(0.98, 0.98, 0.99))

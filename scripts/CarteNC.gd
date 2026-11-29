@@ -192,7 +192,7 @@ func construire_carte(_chemin_json : String):
                 var sele := str(asm.pop_front())
                 tous_sommets.append(Array([sp, snom, sele]))
     var fb1 = File.new()
-    if fb1.open("res://triangulation/nc_monde_propre.bin", File.READ) == OK:
+    if false and fb1.open("res://triangulation/nc_monde_propre.bin", File.READ) == OK:
         var nb1 : int = fb1.get_32()
         for i1 in range(nb1):
             if fb1.get_position() + 34 > fb1.get_len(): break
@@ -254,7 +254,7 @@ func construire_carte(_chemin_json : String):
         var cb : Vector2 = ab.pop_front()
         var clb := str(int(floor(cb.x / 12000.0))) + "_" + str(int(floor(cb.y / 12000.0)))
         if not grille_bats_rapide.has(clb): grille_bats_rapide[clb] = Array()
-        grille_bats_rapide[clb].append(rb)
+        if grille_bats_rapide[clb].size() < 450: grille_bats_rapide[clb].append(rb)
     tous_bats.clear()
 
 func recolter_arbre_proche(pos_j : Vector2, rayon : float = 110.0) -> int:
