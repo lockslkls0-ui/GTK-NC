@@ -37,13 +37,13 @@ func initialiser_trafic(pts_routes : Array, lieux_carte : Array = [], liste_pois
     balise_sol = Polygon2D.new()
     balise_sol.polygon = PoolVector2Array([Vector2(-65,-65), Vector2(65,-65), Vector2(65,65), Vector2(-65,65)])
     balise_sol.color = Color(1.0, 0.85, 0.12, 0.45)
-    balise_sol.z_index = 25
+    balise_sol.z_index = 38
     add_child(balise_sol)
 
     fleche_boussole = Polygon2D.new()
     fleche_boussole.polygon = PoolVector2Array([Vector2(56,-14), Vector2(92,0), Vector2(56,14)])
     fleche_boussole.color = Color(1.0, 0.88, 0.15)
-    fleche_boussole.z_index = 30
+    fleche_boussole.z_index = 40
     add_child(fleche_boussole)
 
     eclaireur_pnj = Polygon2D.new()
@@ -96,8 +96,9 @@ func generer_nouvelle_mission(pos_actuelle : Vector2 = Vector2.ZERO):
     mission_cible = lieu_trouve["pos"] if lieu_trouve.size() > 0 else gps_vers_jeu(sc["lat"], sc["lon"])
     mission_lieu_nom = lieu_trouve["nom"] if lieu_trouve.size() > 0 else sc["nom"]
     balise_sol.position = mission_cible
+    if p_main != null and p_main.get("pnj") != null: p_main.pnj.creer_pnj_mission(pos_actuelle + Vector2(120, 0))
     mission_chrono = 25.0 if mission_type == "defense" else 0.0
-    mission_titre = "Mission #" + str(mission_num) + " [" + mission_lieu_nom + "] -> " + mission_pnj_nom + " [Y]"
+    mission_titre = "Mission #" + str(mission_num) + " : " + mission_lieu_nom + " (PNJ : " + mission_pnj_nom + ")"
     if eclaireur_pnj != null:
         eclaireur_pnj.visible = eclaireur_actif
         if eclaireur_actif: eclaireur_pnj.position = pos_actuelle + Vector2(95, 0)

@@ -67,7 +67,7 @@ func _on_save():
         "vague": m.vague, "argent": m.eco.argent, "bois": m.bois, "metal": m.metal,
         "bidons": m.bidons, "vivres": m.vivres, "reserve": m.armes.reserve, "armes_deb": m.armes.debloquees,
         "abri_ok": m.constr.a_un_abri, "ax": m.constr.dernier_abri.x, "ay": m.constr.dernier_abri.y,
-        "constructions": cons_save
+        "constructions": cons_save, "zones_vues": (m.get_node("BrouillardDecouverte").zones_vues.keys() if m.has_node("BrouillardDecouverte") else Array())
     }
     var f = File.new()
     if f.open("user://sauvegardes/" + nom, File.WRITE) == OK:
@@ -92,6 +92,25 @@ func _charger_fichier(nom_f : String):
         for ia in range(min(m.armes.debloquees.size(), d["armes_deb"].size())): m.armes.debloquees[ia] = bool(d["armes_deb"][ia])
     m.constr.a_un_abri = bool(d.get("abri_ok", false))
     m.constr.dernier_abri = Vector2(float(d.get("ax", 0)), float(d.get("ay", 0)))
+    for c_old in m.constr.constructions:
+        if c_old.has("bat") and is_instance_valid(c_old["bat"]): c_old["bat"].queue_free()
+    m.constr.constructions.clear()
+    if d.has("constructions") and typeof(d["constructions"]) == TYPE_ARRAY:
+        for cs in d["constructions"]:
+            var tp : int = int(cs.get("type", 1))
+            var p_c := Vector2(float(cs.get("x", 0)), float(cs.get("y", 0)))
+            var vt : bool = bool(cs.get("vert", false))
+            var bat := StaticBody2D.new(); bat.position = p_c; bat.collision_layer = 2; bat.collision_mask = 1
+            var col := CollisionShape2D.new(); var sh := RectangleShape2D.new()
+            sh.extents = (Vector2(9, 34) if vt else Vector2(34, 9)) if tp == 1 else (Vector2(44, 44) if tp == 2 else Vector2(22, 22))
+            col.shape = sh; bat.add_child(col); m.constr.add_child(bat)
+            var pvi := 1200.0 if tp == 1 else (2500.0 if tp == 2 else 1800.0)
+            m.constr.constructions.append({"type": tp, "pos": p_c, "vert": vt, "ouvert": false, "pv": pvi, "pv_max": pvi, "bat": bat, "col": col, "cd": 0.0, "ang": 0.0})
+        m.constr.update()
+    if m.has_node("BrouillardDecouverte") and d.has("zones_vues"):
+        var br_n = m.get_node("BrouillardDecouverte"); br_n.zones_vues.clear()
+        for zk in d["zones_vues"]: br_n.zones_vues[str(zk)] = true
+        br_n.update()
     visible = false
     if m.get("menu_accueil") != null: m.menu_accueil.visible = false
     m.get_tree().paused = false

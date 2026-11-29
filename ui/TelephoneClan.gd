@@ -28,7 +28,7 @@ func _on_renfort():
     if m.eco.argent >= 800:
         m.eco.argent -= 800; m.audio.p_ok.play(); var aj := 0
         for k in range(2):
-            var a = KinematicBody2D.new()
+            var a = KinematicBody2D.new(); a.collision_layer = 4; a.collision_mask = 2
             a.position = m.joueur.position + Vector2(85 + k * 45, 55)
             a.add_child(m.pop.creer_humain_style(Color(0.30, 0.17, 0.10), Color(0.18, 0.68, 0.36), false))
             var col = CollisionShape2D.new(); var sh = CircleShape2D.new(); sh.radius = 15.0; col.shape = sh; a.add_child(col)

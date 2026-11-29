@@ -28,7 +28,7 @@ func basculer(joueur : KinematicBody2D) -> String:
         return "🚪 Ressorti dans la rue."
     interieur_actif = true
     pos_rue = joueur.position
-    salle = Polygon2D.new(); salle.position = Vector2(9500, 9500); salle.z_index = 8
+    salle = Node2D.new(); salle.position = Vector2(9500, 9500); salle.z_index = 8
     add_child(salle)
     joueur.position = Vector2(9500, 9620)
     return "🏠 INTÉRIEUR DU BÂTIMENT (Lit + Établi) — [E] Fouiller | [V] Sortir"

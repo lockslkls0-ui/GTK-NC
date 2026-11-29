@@ -1,10 +1,6 @@
 extends Node2D
-func charger_tex(chemin : String) -> ImageTexture:
-    var img = Image.new()
-    if img.load(chemin) != OK: return null
-    var tex = ImageTexture.new()
-    tex.create_from_image(img)
-    return tex
+func charger_tex(chemin : String) -> Texture:
+    return load(chemin) as Texture
 
 var vehicules := []
 var pompes := []
@@ -12,7 +8,7 @@ var fumees := []
 var herses := []
 
 func ajouter_veh(nom : String, places : int, vit : float, coul : Color, w : float, h : float, pos : Vector2):
-    var v = Polygon2D.new()
+    var v = Node2D.new()
     v.position = pos
     var car = Polygon2D.new()
     car.polygon = PoolVector2Array([Vector2(-w,-h), Vector2(w,-h), Vector2(w,h), Vector2(-w,h)])
@@ -57,7 +53,7 @@ func generer_flotte_et_stations():
         dalle.color = Color(0.32, 0.34, 0.38)
         add_child(dalle)
         for dx in [-35, 35]:
-            var pompe = Polygon2D.new()
+            var pompe = Node2D.new()
             pompe.position = sp + Vector2(dx, 0)
             var vis = Polygon2D.new()
             vis.polygon = PoolVector2Array([Vector2(-12,-12), Vector2(12,-12), Vector2(12,12), Vector2(-12,12)])
@@ -79,7 +75,7 @@ func verifier_explosion_pompe(pos_balle : Vector2, ennemis : Array, joueur : Kin
             if joueur.position.distance_to(p.position) < 220.0:
                 joueur.pv = max(0.0, joueur.pv - 40.0)
             for _f in range(14):
-                var fum = Polygon2D.new()
+                var fum = Node2D.new()
                 fum.polygon = PoolVector2Array([Vector2(-35,-25), Vector2(35,-25), Vector2(35,25), Vector2(-35,25)])
                 fum.color = Color(0.08, 0.08, 0.08, 0.65)
                 fum.position = p.position + Vector2(rand_range(-70, 70), rand_range(-70, 70))

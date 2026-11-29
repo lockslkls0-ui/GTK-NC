@@ -118,7 +118,7 @@ func _process(delta):
         if _t_surv >= 14.0:
             _t_surv = 0.0
             if feux_vis.back().get("nb", 0) < 4:
-                var s = KinematicBody2D.new()
+                var s = KinematicBody2D.new(); s.collision_layer = 4; s.collision_mask = 2
                 var ang_s := rand_range(0, TAU)
                 s.position = dernier_feu + Vector2(cos(ang_s), sin(ang_s)) * 580.0
                 s.add_child(m.pop.creer_humain(Color(0.25, 0.75, 0.45)))

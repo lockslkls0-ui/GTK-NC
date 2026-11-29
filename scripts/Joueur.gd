@@ -1,10 +1,6 @@
 extends KinematicBody2D
-func charger_tex(chemin : String) -> ImageTexture:
-    var img = Image.new()
-    if img.load(chemin) != OK: return null
-    var tex = ImageTexture.new()
-    tex.create_from_image(img)
-    return tex
+func charger_tex(chemin : String) -> Texture:
+    return load(chemin) as Texture
 
 var corps_visuel : Node2D
 var lampe : Polygon2D
@@ -59,6 +55,7 @@ func _ready():
     sh.radius = 16.0
     col.shape = sh
     add_child(col)
+    collision_layer = 1; collision_mask = 3
     cam = Camera2D.new()
     cam.current = true
     cam.zoom = Vector2(0.85, 0.85)

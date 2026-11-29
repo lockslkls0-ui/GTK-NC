@@ -37,20 +37,20 @@ var cur_m_c := PoolColorArray()
 
 func _ready():
     layer = 10
-    var fond = ColorRect.new(); fond.color = Color(0.05, 0.08, 0.12, 0.84); fond.rect_position = Vector2(12, 10); fond.rect_size = Vector2(810, 122); add_child(fond)
+    var fond = ColorRect.new(); fond.color = Color(0.05, 0.08, 0.12, 0.84); fond.rect_position = Vector2(12, 10); fond.rect_size = Vector2(810, 128); add_child(fond)
     barre_pv = creer_jauge(Vector2(22, 18), 190, Color(0.90, 0.20, 0.22))
     barre_energie = creer_jauge(Vector2(225, 18), 190, Color(0.95, 0.78, 0.18))
     barre_essence = creer_jauge(Vector2(428, 18), 190, Color(0.20, 0.78, 0.95))
     hud_label = Label.new(); hud_label.rect_position = Vector2(22, 42); hud_label.add_color_override("font_color", Color(1, 0.96, 0.80)); add_child(hud_label)
     xp_bar = ProgressBar.new()
-    xp_bar.rect_position = Vector2(18, 86)
+    xp_bar.rect_position = Vector2(22, 108)
     xp_bar.rect_size = Vector2(240, 14)
     xp_bar.max_value = 500.0
     xp_bar.modulate = Color(0.28, 0.78, 1.0)
     add_child(xp_bar)
 
     lbl_stats_perso = Label.new()
-    lbl_stats_perso.rect_position = Vector2(268, 84)
+    lbl_stats_perso.rect_position = Vector2(272, 106)
     lbl_stats_perso.add_color_override("font_color", Color(0.88, 0.96, 1.0))
     add_child(lbl_stats_perso)
 
@@ -85,6 +85,7 @@ func creer_jauge(pos : Vector2, w : float, coul : Color) -> ColorRect:
     return bar
 
 func ajouter_ile(pts : PoolVector2Array):
+    return
     if pts.size() < 3:
         return
     var arr := Array(pts)

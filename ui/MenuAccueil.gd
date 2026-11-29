@@ -4,10 +4,11 @@ var main_ref = null
 var liste_box : VBoxContainer
 
 func _ready():
-    layer = 20
+    layer = 30
     pause_mode = 2
-    var fond = ColorRect.new(); fond.color = Color(0.03, 0.07, 0.11, 0.94); fond.rect_size = Vector2(1280, 720); add_child(fond)
-    var cadre = ColorRect.new(); cadre.color = Color(0.06, 0.11, 0.17, 0.98); cadre.rect_position = Vector2(40, 40); cadre.rect_size = Vector2(720, 520); add_child(cadre)
+    if OS.get_name() == "HTML5": visible = false
+    var fond = ColorRect.new(); fond.color = Color(0.03, 0.07, 0.11, 0.94); fond.rect_size = Vector2(1280, 720); fond.mouse_filter = 2; add_child(fond)
+    var cadre = ColorRect.new(); cadre.color = Color(0.06, 0.11, 0.17, 0.98); cadre.rect_position = Vector2(40, 40); cadre.rect_size = Vector2(720, 520); cadre.mouse_filter = 2; add_child(cadre)
     var titre = Label.new(); titre.text = "🌴 GTK-NC — GRANDE TERRE KANAKY NOUVELLE-CALÉDONIE"; titre.rect_position = Vector2(75, 65); titre.add_color_override("font_color", Color(1.0, 0.88, 0.25)); add_child(titre)
     var sub = Label.new(); sub.text = "Survie, Exploration & Entraide sur la vraie carte du Caillou"; sub.rect_position = Vector2(75, 92); add_child(sub)
     var b_new = Button.new(); b_new.text = "▶️ NOUVELLE PARTIE (Démarrer en Tribu à Houaïlou)"; b_new.rect_position = Vector2(75, 130); b_new.rect_size = Vector2(650, 48); b_new.focus_mode = Control.FOCUS_NONE
@@ -49,7 +50,6 @@ func _on_charger(nom_f : String):
 func _on_quitter():
     get_tree().quit()
 
-func _input(event):
+func _unhandled_input(event):
     if visible and ((event is InputEventScreenTouch and event.pressed) or (event is InputEventMouseButton and event.pressed)):
-        if event.position.y < 230.0:
-            _on_nouvelle()
+        _on_nouvelle()

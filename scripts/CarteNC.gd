@@ -46,7 +46,7 @@ func construire_carte(_chemin_json : String):
 
     # 1. Charger la carte parfaite scellée (41 557 triangles côtiers)
     var f_ter = File.new()
-    if f_ter.open("res://SAVE_CARTE_PARFAITE_SCELLEE/terrain_scelle_rapide_MASTER.json", File.READ) == OK:
+    if f_ter.open("res://_skip_terrain_scelle_rapide_MASTER.json", File.READ) == OK:
         var j_ter = JSON.parse(f_ter.get_as_text())
         f_ter.close()
         if j_ter.error == OK and typeof(j_ter.result) == TYPE_DICTIONARY:
@@ -66,7 +66,7 @@ func construire_carte(_chemin_json : String):
 
     # 2. Charger TOUTES les 118 050 routes, 2 291 forêts et 86 714 bâtiments de toute la Nouvelle-Calédonie
     var f_c = File.new()
-    if f_c.open("res://couches_completes_nc.json", File.READ) == OK:
+    if f_c.open("res://_skip_couches_completes_nc.json", File.READ) == OK:
         var jc = JSON.parse(f_c.get_as_text())
         f_c.close()
         if jc.error == OK and typeof(jc.result) == TYPE_DICTIONARY:
@@ -103,7 +103,7 @@ func construire_carte(_chemin_json : String):
                 centres_batiments.append(cb)
 
     var f_rec = File.new()
-    if f_rec.open("res://recifs_nc.json", File.READ) == OK:
+    if f_rec.open("res://_skip_recifs_nc.json", File.READ) == OK:
         var j_rec = JSON.parse(f_rec.get_as_text())
         f_rec.close()
         if j_rec.error == OK and typeof(j_rec.result) == TYPE_DICTIONARY:
@@ -118,7 +118,7 @@ func construire_carte(_chemin_json : String):
                 var eb : int = int(ar.pop_front()) if ar.size() > 0 else 1
                 tris_recifs.append(Array([ctr, p0, p1, p2, eb]))
     var f_ter2 = File.new()
-    if f_ter2.open("res://SAVE_CARTE_PARFAITE_SCELLEE/terrain_scelle_rapide_MASTER.json", File.READ) == OK:
+    if f_ter2.open("res://_skip_terrain_scelle_rapide_MASTER.json", File.READ) == OK:
         var j_ter2 = JSON.parse(f_ter2.get_as_text())
         f_ter2.close()
         if j_ter2.error == OK and typeof(j_ter2.result) == TYPE_DICTIONARY:
@@ -132,7 +132,7 @@ func construire_carte(_chemin_json : String):
                 if p0.distance_to(p1) < 2800.0: segments_plages.append(Array([p0, p1]))
                 if p1.distance_to(p2) < 2800.0: segments_plages.append(Array([p1, p2]))
     var f_rel = File.new()
-    if f_rel.open("res://relief_nc_couches.json", File.READ) == OK:
+    if f_rel.open("res://_skip_relief_nc_couches.json", File.READ) == OK:
         var j_rel = JSON.parse(f_rel.get_as_text())
         f_rel.close()
         if j_rel.error == OK and typeof(j_rel.result) == TYPE_DICTIONARY:
@@ -141,7 +141,7 @@ func construire_carte(_chemin_json : String):
                 if atr.size() >= 9:
                     tris_relief.append(Array([Vector2(atr.pop_front(), atr.pop_front()), Vector2(atr.pop_front(), atr.pop_front()), Vector2(atr.pop_front(), atr.pop_front()), Vector2(atr.pop_front(), atr.pop_front()), int(atr.pop_front())]))
     var f_for = File.new()
-    if f_for.open("res://forets_et_arbres_nc.json", File.READ) == OK:
+    if f_for.open("res://_skip_forets_et_arbres_nc.json", File.READ) == OK:
         var j_for = JSON.parse(f_for.get_as_text())
         f_for.close()
         if j_for.error == OK and typeof(j_for.result) == TYPE_DICTIONARY:
@@ -157,7 +157,7 @@ func construire_carte(_chemin_json : String):
             for ar in j_for.result.get("arbres", []):
                 var aar := Array(ar)
                 if aar.size() >= 4:
-                    tous_arbres.append(Array([Vector2(aar.pop_front(), aar.pop_front()), aar.pop_front(), int(aar.pop_front())]))
+                    if false: tous_arbres.append(Array([Vector2(aar.pop_front(), aar.pop_front()), aar.pop_front(), int(aar.pop_front())]))
     var f_poi = File.new()
     if f_poi.open("res://pois_nc.json", File.READ) == OK:
         var j_poi = JSON.parse(f_poi.get_as_text())
@@ -166,7 +166,7 @@ func construire_carte(_chemin_json : String):
             for p in j_poi.result.get("pois", []):
                 tous_pois.append(Array([Vector2(p["x"], p["y"]), str(p["cat"]), str(p["nom"])]))
     var f_lac2 = File.new()
-    if f_lac2.open("res://lacs_nc.json", File.READ) == OK:
+    if f_lac2.open("res://_skip_lacs_nc.json", File.READ) == OK:
         var j_lac2 = JSON.parse(f_lac2.get_as_text())
         f_lac2.close()
         if j_lac2.error == OK and typeof(j_lac2.result) == TYPE_DICTIONARY:
@@ -175,7 +175,7 @@ func construire_carte(_chemin_json : String):
                 if alt.size() >= 9:
                     tous_lacs_tris.append(Array([Vector2(alt.pop_front(), alt.pop_front()), Vector2(alt.pop_front(), alt.pop_front()), Vector2(alt.pop_front(), alt.pop_front()), Vector2(alt.pop_front(), alt.pop_front()), int(alt.pop_front())]))
     var f_riv = File.new()
-    if f_riv.open("res://rivieres_et_sommets_nc.json", File.READ) == OK:
+    if f_riv.open("res://_skip_rivieres_et_sommets_nc.json", File.READ) == OK:
         var j_riv = JSON.parse(f_riv.get_as_text())
         f_riv.close()
         if j_riv.error == OK and typeof(j_riv.result) == TYPE_DICTIONARY:
@@ -191,18 +191,30 @@ func construire_carte(_chemin_json : String):
                 var snom := str(asm.pop_front())
                 var sele := str(asm.pop_front())
                 tous_sommets.append(Array([sp, snom, sele]))
+    var fb1 = File.new()
+    if fb1.open("res://triangulation/nc_monde_propre.bin", File.READ) == OK:
+        var nb1 : int = fb1.get_32()
+        for i1 in range(nb1):
+            if fb1.get_position() + 34 > fb1.get_len(): break
+            var c1 : int = fb1.get_8(); fb1.get_8(); fb1.get_float(); fb1.get_float()
+            var p0 := Vector2(fb1.get_float(), fb1.get_float()); fb1.get_float(); fb1.get_float(); fb1.get_float(); fb1.get_float()
+            if c1 == 1 and i1 % 5 == 0: points_cotes.append(p0)
+        fb1.close()
     var f_rt = File.new()
     if f_rt.open("res://triangulation/nc_reseau_arbres.bin", File.READ) == OK:
         routes_nationales.clear(); routes_locales.clear()
-        var nr : int = f_rt.get_32(); var _nb : int = f_rt.get_32(); var _nrv : int = f_rt.get_32(); var _na : int = f_rt.get_32()
+        var nr : int = f_rt.get_32(); var nb_b : int = f_rt.get_32(); var _nrv : int = f_rt.get_32(); var _na : int = f_rt.get_32()
         for ir in range(nr):
             var pa := Vector2(f_rt.get_float(), f_rt.get_float())
             var pb := Vector2(f_rt.get_float(), f_rt.get_float())
             var lg : float = f_rt.get_float()
             var seg := Array(); seg.append(pa); seg.append(pb); seg.append(lg)
-            if lg <= 35.0: routes_locales.append(seg)
-            else: routes_nationales.append(seg)
+            if false: routes_locales.append(seg)
+            elif false: routes_nationales.append(seg)
             if ir % 15 == 0: points_routes.append(pa)
+        for _ib in range(nb_b):
+            var cb := Vector2(f_rt.get_float(), f_rt.get_float()); var dm := Vector2(f_rt.get_float(), f_rt.get_float())
+            var b_it := Array(); b_it.append(cb); b_it.append(dm); tous_bats.append(b_it); nb_batiments += 1; centres_batiments.append(cb)
         f_rt.close()
 
     # 3. Charger les 1 111 noms officiels (communes, quartiers, tribus, montagnes, forêts, rivières)
@@ -225,7 +237,7 @@ func construire_carte(_chemin_json : String):
     GpuReseau.construire_reseau(self)
     tris_recifs.clear(); tris_relief.clear(); toutes_forets.clear(); tous_lacs_tris.clear()
     var nl = NomsLayer.new(); add_child(nl); nl.initialiser(tous_pois)
-    var el = EnseignesLayer.new(); add_child(el); el.charger(police_carte); el.z_index = 5
+    var el = EnseignesLayer.new(); add_child(el); el.charger(police_carte); el.z_index = 22
     var tl = TraficLayer.new(); tl.z_index = 6; add_child(tl); tl.initialiser(routes_nationales + routes_locales)
     update()
 
@@ -234,8 +246,8 @@ func construire_carte(_chemin_json : String):
         var aar := Array(ar)
         var ap : Vector2 = aar.pop_front()
         var cl := str(int(floor(ap.x / 8000.0))) + "_" + str(int(floor(ap.y / 8000.0)))
-        if not grille_arbres_rapide.has(cl): grille_arbres_rapide[cl] = Array()
-        grille_arbres_rapide[cl].append(ar)
+        if false and not grille_arbres_rapide.has(cl): grille_arbres_rapide[cl] = Array()
+        if false: grille_arbres_rapide[cl].append(ar)
     for rb in tous_bats:
         var ab := Array(rb)
         var cb : Vector2 = ab.pop_front()
@@ -258,12 +270,12 @@ func peupler_zone_depart(pos_dep : Vector2):
         var ang := float(k) * 0.45
         var dist := 130.0 + float((k * 47) % 520)
         var pa := pos_dep + Vector2(cos(ang), sin(ang)) * dist
-        tous_arbres.append(Array([pa, 18.0 + float(k % 8), k % 3]))
+        if false: tous_arbres.append(Array([pa, 18.0 + float(k % 8), k % 3]))
     update()
 
 func _process(delta):
     temps_vagues += delta
-    var j = get_parent().joueur
+    var j = get_parent().get("joueur") if get_parent() != null else null
     if j == null:
         return
     var z_act = 1.0
@@ -280,7 +292,8 @@ func _process(delta):
             var nb_loc := 0
             for ar in tous_arbres:
                 var aar := Array(ar)
-                if aar.pop_front().distance_to(j.position) < 1200.0:
+                var ap_loc : Vector2 = aar.pop_front()
+                if ap_loc.distance_to(j.position) < 1200.0:
                     nb_loc += 1
                     if nb_loc >= 10: break
             if nb_loc < 10:
@@ -288,26 +301,27 @@ func _process(delta):
         for c in corps_collisions_actifs:
             if is_instance_valid(c): c.queue_free()
         corps_collisions_actifs.clear()
-        for rb in tous_bats:
-            var a := Array(rb)
-            var ctr : Vector2 = a.pop_front()
-            var dem : Vector2 = a.pop_front()
-            if ctr.distance_to(j.position) < 2000.0:
-                var sb = StaticBody2D.new()
-                sb.position = ctr
-                var cs = CollisionShape2D.new()
-                var sh = RectangleShape2D.new()
-                sh.extents = dem
-                cs.shape = sh
-                sb.add_child(cs)
-                add_child(sb)
-                corps_collisions_actifs.append(sb)
-        update()
+        var gx_b := int(floor(j.position.x / 12000.0)); var gy_b := int(floor(j.position.y / 12000.0))
+        for dx_b in range(-1, 2):
+            for dy_b in range(-1, 2):
+                var cl_b := str(gx_b + dx_b) + "_" + str(gy_b + dy_b)
+                if grille_bats_rapide.has(cl_b):
+                    for rb in grille_bats_rapide[cl_b]:
+                        var a := Array(rb)
+                        if a.size() < 2: continue
+                        var ctr : Vector2 = a.pop_front(); var dem : Vector2 = a.pop_front()
+                        if ctr.distance_to(j.position) < 1600.0:
+                            var sb = StaticBody2D.new(); sb.position = ctr; sb.collision_layer = 2
+                            var cs = CollisionShape2D.new(); var sh = RectangleShape2D.new()
+                            sh.extents = Vector2(max(dem.x, 8.0), max(dem.y, 8.0))
+                            cs.shape = sh; sb.add_child(cs); add_child(sb); corps_collisions_actifs.append(sb)
+        pass
 
 func _draw():
-    var j_cam = get_parent().joueur if get_parent() != null else null
+    return
+    var j_cam = get_parent().get("joueur") if get_parent() != null else null
     var centre : Vector2 = j_cam.position if j_cam != null else (dernier_pos_maj if dernier_pos_maj.x < 900000.0 else Vector2.ZERO)
-    var j = get_parent().joueur
+    var j = get_parent().get("joueur") if get_parent() != null else null
     var zoom_act = 1.0
     if j != null and j.cam != null: zoom_act = j.cam.zoom.x
     var rayon_vue := max(25000.0, 2200.0 * zoom_act)
@@ -437,6 +451,7 @@ func _draw():
     var iriv := 0
     for rv in toutes_rivieres:
         var arv := Array(rv)
+        if arv.size() < 3: continue
         var ra : Vector2 = arv.pop_front()
         var rb : Vector2 = arv.pop_front()
         var rlg : float = arv.pop_front()

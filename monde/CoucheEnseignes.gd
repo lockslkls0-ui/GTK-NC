@@ -5,7 +5,7 @@ var police : Font
 var _t_ens := 0.0
 
 func charger(f_font : Font):
-    z_index = 14
+    z_index = 22
     police = f_font
     var f1 = File.new()
     if f1.open("res://pois_nc.json", File.READ) == OK:

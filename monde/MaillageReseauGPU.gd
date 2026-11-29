@@ -49,7 +49,10 @@ static func construire_reseau(parent : Node2D):
     var cols_t := Array(); cols_t.append(Color(0.82, 0.54, 0.40)); cols_t.append(Color(0.72, 0.76, 0.80)); cols_t.append(Color(0.32, 0.54, 0.74)); cols_t.append(Color(0.76, 0.36, 0.28))
     for ib in range(nb):
         var cb := Vector2(f.get_float(), f.get_float()); var dm := Vector2(f.get_float(), f.get_float())
-        _quad(st_b, Vector2(cb.x - dm.x, cb.y), Vector2(cb.x + dm.x, cb.y), max(dm.y, 4.0), cols_t[ib % 4])
+        var dy_b : float = max(dm.y, 4.0); var h_b : float = 6.0 + float(ib % 5) * 2.5
+        _quad(st_b, Vector2(cb.x - dm.x + h_b * 0.5, cb.y + h_b * 0.6), Vector2(cb.x + dm.x + h_b * 0.5, cb.y + h_b * 0.6), dy_b, Color(0.05, 0.08, 0.06, 0.45))
+        _quad(st_b, Vector2(cb.x - dm.x, cb.y), Vector2(cb.x + dm.x, cb.y), dy_b, Color(0.36, 0.34, 0.32))
+        _quad(st_b, Vector2(cb.x - dm.x - h_b * 0.3, cb.y - h_b * 0.65), Vector2(cb.x + dm.x - h_b * 0.3, cb.y - h_b * 0.65), dy_b, cols_t[ib % 4])
     for _irv in range(nrv):
         var ra := Vector2(f.get_float(), f.get_float()); var rb := Vector2(f.get_float(), f.get_float()); var rlg : float = f.get_float()
         _quad(st_r, ra, rb, clamp(rlg * 0.35, 18.0, 55.0), c_riv)

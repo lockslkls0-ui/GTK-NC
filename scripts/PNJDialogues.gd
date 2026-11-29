@@ -13,7 +13,7 @@ var lignes_dialogue := [
 func creer_pnj_mission(pos : Vector2):
     if pnj_actuel != null:
         pnj_actuel.queue_free()
-    pnj_actuel = Polygon2D.new()
+    pnj_actuel = Node2D.new()
     pnj_actuel.position = pos + Vector2(60, 0)
     pnj_actuel.z_index = 15
     var veste = Polygon2D.new(); veste.polygon = PoolVector2Array([Vector2(-9,-14), Vector2(9,-14), Vector2(11,14), Vector2(-11,14)]); veste.color = Color(0.95, 0.78, 0.18)

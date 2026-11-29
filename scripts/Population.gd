@@ -29,7 +29,7 @@ func creer_humain(coul : Color) -> Node2D:
 
 func peupler():
     for j in range(45):
-        var a = KinematicBody2D.new()
+        var a = KinematicBody2D.new(); a.collision_layer = 4; a.collision_mask = 2
         a.position = Vector2(rand_range(-650, 650), rand_range(-650, 650)) if j < 15 else Vector2(rand_range(-2500, 2800), rand_range(-3500, 2200))
         var peau_c := Color(0.30, 0.17, 0.10) if j % 2 == 0 else Color(0.92, 0.78, 0.66)
         var tenue_c := Color(0.18, 0.68, 0.36) if j % 3 == 0 else (Color(0.22, 0.55, 0.88) if j % 3 == 1 else Color(0.92, 0.74, 0.20))

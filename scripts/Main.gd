@@ -89,7 +89,7 @@ func _ready():
             veh.vehicules[iv].position = joueur.position + Vector2(85.0 * (iv + 1), 40.0)
     nuit_overlay = CanvasModulate.new(); nuit_overlay.visible = false; add_child(nuit_overlay)
     lumieres = LumieresScript.new(); add_child(lumieres)
-    hud = HudScript.new(); add_child(BrumeScript.new())
+    hud = HudScript.new(); var br := BrumeScript.new(); br.name = "BrouillardDecouverte"; add_child(br)
     add_child(hud)
     if hud.get("save_panel") != null: hud.save_panel.main_ref = self
     if hud.get("respawn_panel") != null: hud.respawn_panel.main_ref = self
@@ -391,6 +391,10 @@ func _input(event):
             KEY_F:
                 if joueur.en_vehicule:
                     joueur.en_vehicule = false; joueur.corps_visuel.visible = true; joueur.position += Vector2(0, 48); joueur.vehicule_ref = null
+                    var idx_s := 0
+                    for al in pop.allies:
+                        if is_instance_valid(al) and al.get_meta("recrute"):
+                            al.visible = true; al.position = joueur.position + Vector2(52.0 * cos(idx_s * 1.2), 52.0 * sin(idx_s * 1.2)); idx_s += 1
                 else:
                     for v in veh.vehicules:
                         if joueur.position.distance_to(v.position) < 120.0:
