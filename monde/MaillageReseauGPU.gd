@@ -5,7 +5,7 @@ var _t_vis := 0.0
 
 static func _quad(st : SurfaceTool, pa : Vector2, pb : Vector2, demi : float, col : Color):
     var dir := (pb - pa)
-    if dir.length_squared() < 64.0: return
+    if dir.length_squared() < 36.0: return
     var n := Vector2(-dir.y, dir.x).normalized() * demi
     var v0 := Vector3(pa.x - n.x, pa.y - n.y, 0.0); var v1 := Vector3(pa.x + n.x, pa.y + n.y, 0.0)
     var v2 := Vector3(pb.x + n.x, pb.y + n.y, 0.0); var v3 := Vector3(pb.x - n.x, pb.y - n.y, 0.0)
@@ -14,22 +14,21 @@ static func _quad(st : SurfaceTool, pa : Vector2, pb : Vector2, demi : float, co
 
 func _process(delta):
     _t_vis += delta
-    if _t_vis < 0.40: return
+    if _t_vis < 0.35: return
     _t_vis = 0.0
-    var m = get_parent().get_parent()
+    var m = get_tree().get_root().get_node_or_null("Main")
     if m == null or m.get("joueur") == null: return
     var pj : Vector2 = m.joueur.position
-    var r_max : float = 550000.0
     for t in tuiles:
-        t["node"].visible = (t["centre"].distance_to(pj) < r_max)
+        t["node"].visible = (t["centre"].distance_to(pj) < 115000.0)
 
 func construire_tuiles():
     var f = File.new()
     if f.open("res://triangulation/nc_reseau_arbres.bin", File.READ) != OK: return
     var nr : int = f.get_32(); var nb : int = f.get_32(); var nrv : int = f.get_32(); var _na : int = f.get_32()
     var sts_r := Dictionary(); var sts_b := Dictionary(); var centres := Dictionary()
-    var PAS := 650000.0
-    var c_rt := Color(0.18, 0.19, 0.22); var c_pi := Color(0.68, 0.44, 0.24); var c_riv := Color(0.14, 0.56, 0.88)
+    var PAS := 95000.0
+    var c_rt := Color(0.18, 0.19, 0.22); var c_pi := Color(0.68, 0.44, 0.24); var c_riv := Color(0.14, 0.56, 0.88); var c_bl := Color(0.95, 0.95, 0.92, 0.88)
     for ir in range(nr):
         var pa := Vector2(f.get_float(), f.get_float()); var pb := Vector2(f.get_float(), f.get_float()); var lg : float = f.get_float()
         if lg <= 35.0 and ir % 2 != 0: continue
@@ -37,7 +36,15 @@ func construire_tuiles():
         if not sts_r.has(k):
             var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); sts_r[k] = st
             centres[k] = Vector2((floor(pa.x / PAS) + 0.5) * PAS, (floor(pa.y / PAS) + 0.5) * PAS)
-        _quad(sts_r[k], pa, pb, 36.0 if lg > 35.0 else 16.0, c_rt if lg > 35.0 else c_pi)
+        _quad(sts_r[k], pa, pb, 38.0 if lg > 35.0 else 16.0, c_rt if lg > 35.0 else c_pi)
+        if lg >= 52.0:
+            var dist_seg := pa.distance_to(pb)
+            if dist_seg > 42.0:
+                var dir_u := (pb - pa) / dist_seg
+                var pos_d := 12.0
+                while pos_d + 16.0 < dist_seg:
+                    _quad(sts_r[k], pa + dir_u * pos_d, pa + dir_u * (pos_d + 16.0), 1.3, c_bl)
+                    pos_d += 44.0
     var cols_t := Array(); cols_t.append(Color(0.82, 0.54, 0.40)); cols_t.append(Color(0.72, 0.76, 0.80)); cols_t.append(Color(0.32, 0.54, 0.74)); cols_t.append(Color(0.76, 0.36, 0.28))
     for ib in range(nb):
         var cb := Vector2(f.get_float(), f.get_float()); var dm := Vector2(f.get_float(), f.get_float())

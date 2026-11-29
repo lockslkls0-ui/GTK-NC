@@ -50,7 +50,7 @@ func _process(delta):
         update()
     _t_meteo -= delta
     if _t_meteo <= 0.0:
-        pluie_active = not pluie_active
+        pluie_active = (not pluie_active) and (m.joueur.position.length() > 160000.0)
         _t_meteo = 32.0 if pluie_active else 90.0
         if m.get("hud") != null: m.hud.flash_msg("🌧️ Averse tropicale sur le Caillou !" if pluie_active else "☀️ Éclaircie tropicale !")
     if pluie_active:

@@ -34,7 +34,16 @@ func _gps_vers(cat_v : String):
     if m == null or m.get("carte") == null: return
     var pj : Vector2 = m.joueur.position
     var best_pos := Vector2.ZERO; var best_nom := ""; var d_min := 1e18
-    for po in m.carte.tous_pois:
+    var src_pois : Array = m.carte.tous_pois
+    if src_pois.empty():
+        var fp = File.new()
+        if fp.open("res://pois_nc.json", File.READ) == OK:
+            var jp = JSON.parse(fp.get_as_text()); fp.close()
+            if jp.error == OK and typeof(jp.result) == TYPE_DICTIONARY:
+                for p in jp.result.get("pois", Array()):
+                    var it := Array(); it.append(Vector2(float(p["x"]), float(p["y"]))); it.append(str(p["cat"])); it.append(str(p["nom"]))
+                    src_pois.append(it)
+    for po in src_pois:
         var a := Array(po)
         if a.size() < 3: continue
         var pp : Vector2 = a.pop_front(); var c : String = a.pop_front().to_lower(); var nom_p : String = a.pop_front()
