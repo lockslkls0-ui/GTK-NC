@@ -24,7 +24,7 @@ func maj_visuel_arme(idx : int):
     arme_vis.polygon = p
 
 var cam : Camera2D
-var speed := 340.0
+var speed := 450.0
 var _cd_sol := 0.0
 var _mult_sol := 1.0
 var pv := 100.0

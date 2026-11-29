@@ -19,6 +19,12 @@ static func _ligne_reguliere(st : SurfaceTool, pa : Vector2, pb : Vector2, col :
         pos += 36.0
 
 static func construire_reseau(parent : Node2D):
+    var mat_c := CanvasItemMaterial.new()
+    if ResourceLoader.exists("res://triangulation/res_bats.mesh"):
+        var mtc := MeshInstance2D.new(); mtc.mesh = load("res://triangulation/res_trot.mesh"); mtc.material = mat_c; mtc.z_index = 1; parent.add_child(mtc)
+        var mrc := MeshInstance2D.new(); mrc.mesh = load("res://triangulation/res_routes.mesh"); mrc.material = mat_c; mrc.z_index = 2; parent.add_child(mrc)
+        var mbc := MeshInstance2D.new(); mbc.mesh = load("res://triangulation/res_bats.mesh"); mbc.material = mat_c; mbc.z_index = 11; parent.add_child(mbc)
+        return
     var f = File.new()
     if f.open("res://triangulation/nc_reseau_arbres.bin", File.READ) != OK: return
     var nr : int = f.get_32(); var nb : int = f.get_32(); var nrv : int = f.get_32(); var _na : int = f.get_32()
@@ -58,6 +64,9 @@ static func construire_reseau(parent : Node2D):
         _quad(st_r, ra, rb, clamp(rlg * 0.35, 18.0, 55.0), c_riv)
     f.close()
     var mat := CanvasItemMaterial.new()
-    var mt := MeshInstance2D.new(); mt.mesh = st_trot.commit(); mt.material = mat; mt.z_index = 1; parent.add_child(mt)
-    var mr := MeshInstance2D.new(); mr.mesh = st_r.commit(); mr.material = mat; mr.z_index = 2; parent.add_child(mr)
-    var mb := MeshInstance2D.new(); mb.mesh = st_b.commit(); mb.material = mat; mb.z_index = 11; parent.add_child(mb)
+    var res_t := st_trot.commit(); ResourceSaver.save("res://triangulation/res_trot.mesh", res_t)
+    var res_r := st_r.commit(); ResourceSaver.save("res://triangulation/res_routes.mesh", res_r)
+    var res_b := st_b.commit(); ResourceSaver.save("res://triangulation/res_bats.mesh", res_b)
+    var mt := MeshInstance2D.new(); mt.mesh = res_t; mt.material = mat; mt.z_index = 1; parent.add_child(mt)
+    var mr := MeshInstance2D.new(); mr.mesh = res_r; mr.material = mat; mr.z_index = 2; parent.add_child(mr)
+    var mb := MeshInstance2D.new(); mb.mesh = res_b; mb.material = mat; mb.z_index = 11; parent.add_child(mb)

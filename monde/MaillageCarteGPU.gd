@@ -1,6 +1,11 @@
 extends Node2D
 
 static func construire_mesh(parent : Node2D):
+    var mat_c := CanvasItemMaterial.new()
+    if ResourceLoader.exists("res://triangulation/carte_bas.mesh"):
+        var m1c := MeshInstance2D.new(); m1c.mesh = load("res://triangulation/carte_bas.mesh"); m1c.material = mat_c; m1c.z_index = -1; parent.add_child(m1c)
+        var m2c := MeshInstance2D.new(); m2c.mesh = load("res://triangulation/carte_haut.mesh"); m2c.material = mat_c; m2c.z_index = 1; parent.add_child(m2c)
+        return
     var f = File.new()
     if f.open("res://triangulation/nc_monde_propre.bin", File.READ) != OK: return
     var st_bas := SurfaceTool.new(); st_bas.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -26,6 +31,8 @@ static func construire_mesh(parent : Node2D):
     f.close()
     var mat := CanvasItemMaterial.new()
     if n_b > 0:
-        var m1 := MeshInstance2D.new(); m1.mesh = st_bas.commit(); m1.material = mat; m1.z_index = -1; parent.add_child(m1)
+        var mb_res := st_bas.commit(); ResourceSaver.save("res://triangulation/carte_bas.mesh", mb_res)
+        var m1 := MeshInstance2D.new(); m1.mesh = mb_res; m1.material = mat; m1.z_index = -1; parent.add_child(m1)
     if n_h > 0:
-        var m2 := MeshInstance2D.new(); m2.mesh = st_haut.commit(); m2.material = mat; m2.z_index = 1; parent.add_child(m2)
+        var mh_res := st_haut.commit(); ResourceSaver.save("res://triangulation/carte_haut.mesh", mh_res)
+        var m2 := MeshInstance2D.new(); m2.mesh = mh_res; m2.material = mat; m2.z_index = 1; parent.add_child(m2)

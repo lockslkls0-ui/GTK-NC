@@ -19,7 +19,7 @@ func charger(f_font : Font):
 
 func _process(d):
     _t_ens += d
-    if _t_ens >= 0.4:
+    if _t_ens >= 1.0:
         _t_ens = 0.0; update()
 
 func _draw():

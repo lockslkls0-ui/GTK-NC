@@ -2,6 +2,7 @@ extends Node2D
 
 const AccueilScript = preload("res://ui/MenuAccueil.gd")
 const BrumeScript = preload("res://monde/BrouillardDecouverte.gd")
+const MeteoScript = preload("res://monde/MeteoAmbianceNC.gd")
 var menu_accueil = null
 
 const EscouadeScript = preload("res://monde/EscouadeEtVagues.gd")
@@ -83,12 +84,12 @@ func _ready():
         c_box.rect_size = Vector2(28, 22); c_box.color = Color(0.76, 0.52, 0.18)
         c_box.rect_position = joueur.position + Vector2(cos(ic * 0.62) * (160 + ic * 35), sin(ic * 0.62) * (160 + ic * 35))
         c_box.set_meta("ouvert", false); add_child(c_box); caisses.append(c_box)
-    pnj.creer_pnj_mission(monde.mission_cible)
+    pnj.creer_pnj_mission(monde.mission_cible, monde.mission_pnj_nom)
     if veh != null and veh.vehicules.size() > 0:
         for iv in range(min(3, veh.vehicules.size())):
             veh.vehicules[iv].position = joueur.position + Vector2(85.0 * (iv + 1), 40.0)
     nuit_overlay = CanvasModulate.new(); nuit_overlay.visible = false; add_child(nuit_overlay)
-    lumieres = LumieresScript.new(); add_child(lumieres)
+    lumieres = LumieresScript.new(); add_child(lumieres); add_child(MeteoScript.new())
     hud = HudScript.new(); var br := BrumeScript.new(); br.name = "BrouillardDecouverte"; add_child(br)
     add_child(hud)
     if hud.get("save_panel") != null: hud.save_panel.main_ref = self
@@ -98,7 +99,7 @@ func _ready():
     hud.btn_zoom_in.connect("pressed", self, "_zoom_plus")
     hud.btn_zoom_out.connect("pressed", self, "_zoom_moins")
     generer_caisses(120)
-    pnj.creer_pnj_mission(monde.mission_cible)
+    pnj.creer_pnj_mission(monde.mission_cible, monde.mission_pnj_nom)
     pnj.spawner_civils_a_secourir(monde.mission_cible, 3)
     hud.msg_label.text = "🌴 " + monde.mission_titre
     menu_accueil = AccueilScript.new(); menu_accueil.main_ref = self; add_child(menu_accueil); menu_accueil.actualiser()
@@ -180,7 +181,7 @@ func _physics_process(delta):
         bois += gain
         metal += gain / 2
         eco.argent += 1500
-        pnj.creer_pnj_mission(monde.mission_cible)
+        pnj.creer_pnj_mission(monde.mission_cible, monde.mission_pnj_nom)
         pnj.spawner_civils_a_secourir(monde.mission_cible, 3)
         audio.p_ok.play()
     monde.maj_radar(hud, joueur.position, pop.allies, veh.vehicules, carte.points_cotes)
@@ -294,9 +295,14 @@ func gerer_combat(delta):
             joueur.pv = max(0.0, joueur.pv - 12.0)
 
 func pres_dun_batiment() -> bool:
-    for bp in carte.centres_batiments:
-        if joueur.position.distance_to(bp) < 350.0:
-            return true
+    var gx := int(floor(joueur.position.x / 12000.0)); var gy := int(floor(joueur.position.y / 12000.0))
+    for dx in range(-1, 2):
+        for dy in range(-1, 2):
+            var cl := str(gx + dx) + "_" + str(gy + dy)
+            if carte.grille_bats_rapide.has(cl):
+                for b in carte.grille_bats_rapide[cl]:
+                    var ab := Array(b)
+                    if ab.size() >= 1 and ab.pop_front().distance_to(joueur.position) < 135.0: return true
     return false
 
 func _input(event):
@@ -331,13 +337,16 @@ func _input(event):
                 hud.msg_label.text = armes.changer_arme()
                 joueur.maj_visuel_arme(armes.arme_idx)
             KEY_V:
-                if not joueur.en_vehicule: hud.msg_label.text = bat.basculer(joueur)
+                if not joueur.en_vehicule: hud.msg_label.text = bat.basculer(joueur, pres_dun_batiment())
             KEY_C:
                 if vivres > 0:
                     vivres -= 1; joueur.pv = min(joueur.pv_max, joueur.pv + 25.0); joueur.energie = 100.0; audio.p_ok.play()
                     hud.msg_label.text = "🥫 Vivres consommés (+25 PV & Énergie 100%) !"
             KEY_E:
                 var fait_e := false
+                if bat.interieur_actif:
+                    fait_e = true; var rb : Dictionary = bat.fouiller_ou_repos(joueur); hud.msg_label.text = rb["msg"]; audio.p_ok.play()
+                    if rb["butin"]: bois += 8; metal += 4; vivres += 1; gagner_xp(25.0, "Fouille bâtiment")
                 for i in range(caisses.size() - 1, -1, -1):
                     var c_pos : Vector2 = caisses[i].rect_position if caisses[i] is Control else caisses[i].position
                     if joueur.position.distance_to(c_pos) < 125.0:
@@ -374,7 +383,7 @@ func _input(event):
                 var gain_m = monde.valider_dialogue_pnj(joueur.position, hud)
                 if gain_m > 0:
                     bois += gain_m; metal += gain_m / 2; vivres += 2; eco.argent += 2000; var nouv_a : String = armes.debloquer_prochaine_arme(); gagner_xp(140.0 + monde.mission_num * 30.0, "Mission + Arme : " + nouv_a)
-                    pnj.creer_pnj_mission(monde.mission_cible); pnj.spawner_civils_a_secourir(monde.mission_cible, 3); audio.p_ok.play()
+                    pnj.creer_pnj_mission(monde.mission_cible, monde.mission_pnj_nom); pnj.spawner_civils_a_secourir(monde.mission_cible, 3); audio.p_ok.play()
             999991:
                 if bois >= 3:
                     bois -= 3; lumieres.allumer_feu(joueur.position + Vector2(36, 0).rotated(joueur.corps_visuel.rotation)); audio.p_ok.play()

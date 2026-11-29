@@ -71,9 +71,9 @@ func _choisir_poi_proche(ref_pos : Vector2, cat_voulue : String) -> Dictionary:
     for po in pois_reels:
         var apo := Array(po); var pp : Vector2 = apo.pop_front()
         var cat : String = apo.pop_front(); var nom_p : String = apo.pop_front()
-        if cat == cat_voulue and nom_p != "" and nom_p != cat.capitalize():
+        if cat == cat_voulue and nom_p != "":
             var d := pp.distance_to(ref_pos)
-            if d > 1500.0 and d < 180000.0: candidats.append({"pos": pp, "nom": nom_p})
+            if d > 180.0 and d < 180000.0: candidats.append({"pos": pp, "nom": nom_p})
     return candidats[(mission_num * 13) % candidats.size()] if candidats.size() > 0 else {}
 
 func generer_nouvelle_mission(pos_actuelle : Vector2 = Vector2.ZERO):
@@ -96,7 +96,7 @@ func generer_nouvelle_mission(pos_actuelle : Vector2 = Vector2.ZERO):
     mission_cible = lieu_trouve["pos"] if lieu_trouve.size() > 0 else gps_vers_jeu(sc["lat"], sc["lon"])
     mission_lieu_nom = lieu_trouve["nom"] if lieu_trouve.size() > 0 else sc["nom"]
     balise_sol.position = mission_cible
-    if p_main != null and p_main.get("pnj") != null: p_main.pnj.creer_pnj_mission(pos_actuelle + Vector2(120, 0))
+    if p_main != null and p_main.get("pnj") != null: p_main.pnj.creer_pnj_mission(mission_cible, mission_pnj_nom)
     mission_chrono = 25.0 if mission_type == "defense" else 0.0
     mission_titre = "Mission #" + str(mission_num) + " : " + mission_lieu_nom + " (PNJ : " + mission_pnj_nom + ")"
     if eclaireur_pnj != null:
@@ -143,6 +143,8 @@ func valider_dialogue_pnj(pos_joueur : Vector2, hud : CanvasLayer) -> int:
 
 func maj_trafic_et_mission(delta : float, pos_joueur : Vector2, hud : CanvasLayer) -> int:
     fleche_boussole.position = pos_joueur; fleche_boussole.rotation = (mission_cible - pos_joueur).angle()
+    var dist_m : int = int(pos_joueur.distance_to(mission_cible) / 16.5)
+    if dist_m > 12: hud.msg_label.text = "🧭 GPS : " + mission_lieu_nom + " (" + str(dist_m) + " m) | PNJ : " + mission_pnj_nom + " [Y]"
     if eclaireur_actif and eclaireur_pnj != null and eclaireur_pnj.position.distance_to(mission_cible) > 110.0:
         var d_j := eclaireur_pnj.position.distance_to(pos_joueur)
         var vit := 310.0 if d_j < 450.0 else (110.0 if d_j < 850.0 else 0.0)
