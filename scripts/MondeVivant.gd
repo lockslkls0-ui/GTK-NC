@@ -80,19 +80,26 @@ func _choisir_poi_proche(ref_pos : Vector2, cat_voulue : String) -> Dictionary:
     return best
 
 func generer_nouvelle_mission(pos_actuelle : Vector2 = Vector2.ZERO):
+    var p_m = get_parent()
+    var camp_j : int = p_m.geo.camp_joueur if (p_m != null and p_m.get("geo") != null) else 0
     var scenarios := Array()
-    var s1 := Dictionary(); s1["type"] = "tribu"; s1["pnj"] = "Coutumier Téin"; s1["nom"] = "Tribu de Néâria (Houaïlou)"; s1["lat"] = -21.2654; s1["lon"] = 165.6106; scenarios.append(s1)
-    var s2 := Dictionary(); s2["type"] = "ravitaillement"; s2["cat_poi"] = "magasin"; s2["pnj"] = "Tante Marie"; s2["nom"] = "Magasin / Boulangerie"; s2["lat"] = -21.2810; s2["lon"] = 165.6290; scenarios.append(s2)
-    var s3 := Dictionary(); s3["type"] = "secours"; s3["cat_poi"] = "hopital"; s3["pnj"] = "Infirmière Loïc"; s3["nom"] = "Dispensaire"; s3["lat"] = -21.2795; s3["lon"] = 165.6310; scenarios.append(s3)
-    var s4 := Dictionary(); s4["type"] = "convoyage"; s4["cat_poi"] = "station"; s4["pnj"] = "Tonton Manu"; s4["nom"] = "Station-Service"; s4["lat"] = -21.0740; s4["lon"] = 165.3980; scenarios.append(s4)
-    var s5 := Dictionary(); s5["type"] = "gendarmerie"; s5["cat_poi"] = "police"; s5["pnj"] = "Adjudant Kévin"; s5["nom"] = "Brigade de Gendarmerie"; s5["lat"] = -21.2780; s5["lon"] = 165.6330; scenarios.append(s5)
+    if camp_j == 0:
+        var s1 := Dictionary(); s1["type"] = "tribu"; s1["pnj"] = "Coutumier Téin"; s1["nom"] = "Chefferie / Tribu locale"; s1["lat"] = -21.2654; s1["lon"] = 165.6106; scenarios.append(s1)
+        var s2 := Dictionary(); s2["type"] = "ravitaillement"; s2["cat_poi"] = "magasin"; s2["pnj"] = "Tante Marie"; s2["nom"] = "Magasin / Boulangerie"; s2["lat"] = -21.2810; s2["lon"] = 165.6290; scenarios.append(s2)
+        var s3 := Dictionary(); s3["type"] = "secours"; s3["cat_poi"] = "hopital"; s3["pnj"] = "Infirmière Loïc"; s3["nom"] = "Dispensaire"; s3["lat"] = -21.2795; s3["lon"] = 165.6310; scenarios.append(s3)
+        var s4 := Dictionary(); s4["type"] = "convoyage"; s4["cat_poi"] = "station"; s4["pnj"] = "Tonton Manu"; s4["nom"] = "Station-Service"; s4["lat"] = -21.0740; s4["lon"] = 165.3980; scenarios.append(s4)
+    else:
+        var i1 := Dictionary(); i1["type"] = "gendarmerie"; i1["cat_poi"] = "police"; i1["pnj"] = "Brigadier Moreau"; i1["nom"] = "Brigade / Poste de Police"; i1["lat"] = -22.2758; i1["lon"] = 166.4580; scenarios.append(i1)
+        var i2 := Dictionary(); i2["type"] = "ravitaillement"; i2["cat_poi"] = "magasin"; i2["pnj"] = "Gérant Dupont"; i2["nom"] = "Supermarché / Boulangerie"; i2["lat"] = -22.2780; i2["lon"] = 166.4550; scenarios.append(i2)
+        var i3 := Dictionary(); i3["type"] = "secours"; i3["cat_poi"] = "hopital"; i3["pnj"] = "Médecin-Chef Valérie"; i3["nom"] = "Centre Médical / Hôpital"; i3["lat"] = -22.2720; i3["lon"] = 166.4520; scenarios.append(i3)
+        var i4 := Dictionary(); i4["type"] = "convoyage"; i4["cat_poi"] = "station"; i4["pnj"] = "Capitaine Marc"; i4["nom"] = "Dépôt Carburant / Station"; i4["lat"] = -22.2650; i4["lon"] = 166.4480; scenarios.append(i4)
     var sc : Dictionary = scenarios[(mission_num - 1) % scenarios.size()]
     mission_type = sc["type"]; mission_pnj_nom = sc["pnj"]; mission_action_faite = false
     var p_main = get_parent()
     mission_bois_depart = p_main.bois if p_main != null else 0
     eclaireur_actif = (mission_type == "convoyage")
     var lieu_trouve := _choisir_poi_proche(pos_actuelle, sc["cat_poi"]) if (sc.has("cat_poi") and pos_actuelle != Vector2.ZERO) else Dictionary()
-    mission_cible = lieu_trouve["pos"] if lieu_trouve.size() > 0 else gps_vers_jeu(sc["lat"], sc["lon"])
+    mission_cible = lieu_trouve["pos"] if lieu_trouve.size() > 0 else (pos_actuelle + Vector2(320, -240) if pos_actuelle != Vector2.ZERO else gps_vers_jeu(sc["lat"], sc["lon"]))
     mission_lieu_nom = lieu_trouve["nom"] if lieu_trouve.size() > 0 else sc["nom"]
     if balise_sol != null: balise_sol.position = mission_cible
     if p_main != null and p_main.get("pnj") != null: p_main.pnj.creer_pnj_mission(mission_cible, mission_pnj_nom)

@@ -362,9 +362,15 @@ func _input(event):
                         else: bidons += 1; vivres += 2
                         gagner_xp(20.0, "Coffre fouillé"); audio.p_ok.play(); hud.flash_msg("📦 Coffre fouillé : +Bois / +Métal / +Santé / +Munitions (+20 XP) !"); break
                 if not fait_e:
-                    for po in carte.tous_pois:
-                        var apo := Array(po); var pp : Vector2 = apo.pop_front()
-                        if pp.distance_to(joueur.position) < 240.0:
+                    var liste_e : Array = carte.tous_pois
+                    if liste_e.empty():
+                        for ch_e in carte.get_children():
+                            if ch_e.get("tous_pois") != null and ch_e.tous_pois.size() > 0: liste_e = ch_e.tous_pois; break
+                    for po in liste_e:
+                        var apo := Array(po)
+                        if apo.size() < 3: continue
+                        var pp : Vector2 = apo.pop_front()
+                        if pp.distance_to(joueur.position) < 420.0:
                             var cat : String = apo.pop_front(); var nom_p : String = apo.pop_front(); fait_e = true; monde.mission_action_faite = true; gagner_xp(40.0, nom_p); if geo != null: geo.ajouter_influence(joueur.position, 4.0, nom_p)
                             if cat == "station":
                                 bidons += 1
