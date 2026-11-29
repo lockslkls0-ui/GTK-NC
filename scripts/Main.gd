@@ -271,7 +271,7 @@ func gerer_combat(delta):
                     pop.ennemis.remove(j)
                     bois += 6
                     metal += 3
-                    armes.reserve += 5; gagner_xp(25.0, "Cible neutralisée"); if geo != null: geo.ajouter_influence(joueur.position, 15.0, "Secteur sécurisé")
+                    armes.reserve += 5; gagner_xp(25.0, "Cible neutralisée"); if geo != null: geo.ajouter_influence(joueur.position, 3.0, "Secteur sécurisé")
                 break
         if v <= 0 or hit:
             p.queue_free()
@@ -364,8 +364,8 @@ func _input(event):
                 if not fait_e:
                     for po in carte.tous_pois:
                         var apo := Array(po); var pp : Vector2 = apo.pop_front()
-                        if pp.distance_to(joueur.position) < 170.0:
-                            var cat : String = apo.pop_front(); var nom_p : String = apo.pop_front(); fait_e = true; monde.mission_action_faite = true; gagner_xp(40.0, nom_p)
+                        if pp.distance_to(joueur.position) < 240.0:
+                            var cat : String = apo.pop_front(); var nom_p : String = apo.pop_front(); fait_e = true; monde.mission_action_faite = true; gagner_xp(40.0, nom_p); if geo != null: geo.ajouter_influence(joueur.position, 4.0, nom_p)
                             if cat == "station":
                                 bidons += 1
                                 if joueur.en_vehicule and joueur.vehicule_ref != null:
@@ -418,7 +418,7 @@ func _input(event):
             KEY_G:
                 for a in pop.allies:
                     if not a.get_meta("recrute") and joueur.position.distance_to(a.position) < 380.0:
-                        a.set_meta("recrute", true); if a.has_meta("cible_feu"): a.remove_meta("cible_feu"); audio.p_ok.play(); gagner_xp(30.0, "Cousin recruté"); if geo != null: geo.ajouter_influence(joueur.position, 10.0, "Ralliement")
+                        a.set_meta("recrute", true); if a.has_meta("cible_feu"): a.remove_meta("cible_feu"); audio.p_ok.play(); gagner_xp(30.0, "Cousin recruté"); if geo != null: geo.ajouter_influence(joueur.position, 2.0, "Ralliement")
                         hud.flash_msg("🤝 Cousin / Allié recruté dans ton équipe !"); break
             KEY_N:
                 if geo != null: geo.basculer_panneau()

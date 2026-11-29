@@ -102,7 +102,9 @@ func _input(event):
             var pv_i := 1200.0 if mode_build == 1 else (2500.0 if mode_build == 2 else 1800.0)
             constructions.append({"type": mode_build, "pos": pos, "vert": vertical, "ouvert": false, "pv": pv_i, "pv_max": pv_i, "bat": bat, "col": col, "cd": 0.0, "ang": 0.0})
             if m.get("audio") != null: m.audio.p_ok.play()
-            if mode_build == 2 and m.hud.get("save_panel") != null: m.hud.save_panel._on_save()
+            if mode_build == 2:
+                if m.hud.get("save_panel") != null: m.hud.save_panel._on_save()
+                if m.get("geo") != null: m.geo.ajouter_influence(pos, 8.0, "Faré relais")
             m.hud.msg_label.text = "🛖 Cabane posée + Sauvegarde automatique effectuée !" if mode_build == 2 else "✅ Construction posée !"
             update()
 

@@ -51,7 +51,8 @@ func _process(delta):
     _t_sync = 0.0
     var m = get_parent()
     if m != null and m.get("joueur") != null:
-        rpc_unreliable("_maj_distant", m.joueur.position, m.joueur.corps_visuel.rotation, mon_pseudo, m.joueur.en_vehicule)
+        var vn := str(m.joueur.vehicule_ref.get_meta("nom")) if (m.joueur.en_vehicule and m.joueur.vehicule_ref != null) else ""
+        rpc_unreliable("_maj_distant", m.joueur.position, m.joueur.corps_visuel.rotation, mon_pseudo + (" (" + vn + ")" if vn != "" else ""), m.joueur.en_vehicule)
     update()
 
 func _draw():

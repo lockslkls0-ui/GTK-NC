@@ -41,8 +41,14 @@ func _process(delta):
             else:
                 a.visible = true
                 if not autos_convoi.has(id_a) or not is_instance_valid(autos_convoi[id_a]):
-                    m.veh.ajouter_veh("4x4 Convoi Clan", 4, 740.0, Color(0.20, 0.55, 0.35), 44, 22, a.position)
-                    autos_convoi[id_a] = m.veh.vehicules.back()
+                    var vd = null
+                    for vx in m.veh.vehicules:
+                        if is_instance_valid(vx) and vx != j.vehicule_ref and vx.position.distance_to(pj) < 1500.0:
+                            vd = vx; break
+                    if vd == null:
+                        m.veh.ajouter_veh("4x4 Convoi Clan", 4, 740.0, Color(0.20, 0.55, 0.35), 44, 22, a.position)
+                        vd = m.veh.vehicules.back()
+                    autos_convoi[id_a] = vd
                 var vc = autos_convoi[id_a]; idx_c += 1
                 var cib : Vector2 = pj - Vector2(cos(j.vehicule_ref.rotation), sin(j.vehicule_ref.rotation)) * (135.0 * float(idx_c))
                 if vc.position.distance_to(cib) > 75.0:
