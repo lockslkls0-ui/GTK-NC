@@ -49,7 +49,7 @@ func _process(_delta):
                 if pe.x > 0 and pe.x < sz.x and pe.y > 0 and pe.y < sz.y:
                     var lb : Label = labels[idx]; lb.text = l["nom"]; lb.rect_position = pe + Vector2(6, -8)
                     lb.add_color_override("font_color", Color(0.98, 0.96, 0.88)); lb.visible = true; idx += 1
-        if z < 2.8:
+        if z < 4.5:
             for po in pois:
                 if idx >= max_l: break
                 var a := Array(po); var pp : Vector2 = a.pop_front(); var cat : String = a.pop_front(); var nom_p : String = a.pop_front()

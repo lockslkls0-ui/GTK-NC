@@ -237,7 +237,7 @@ func construire_carte(_chemin_json : String):
     GpuReseau.construire_reseau(self)
     tris_recifs.clear(); tris_relief.clear(); toutes_forets.clear(); tous_lacs_tris.clear()
     var nl = NomsLayer.new(); add_child(nl); nl.initialiser(tous_pois)
-    var el = EnseignesLayer.new(); add_child(el); el.charger(police_carte); el.z_index = 22
+    var el = EnseignesLayer.new(); add_child(el); el.charger(police_carte); el.z_index = 25
     var tl = TraficLayer.new(); tl.z_index = 6; add_child(tl); tl.initialiser(routes_nationales + routes_locales)
     update()
 
@@ -311,7 +311,7 @@ func _process(delta):
                         if a.size() < 2: continue
                         var ctr : Vector2 = a.pop_front(); var dem : Vector2 = a.pop_front()
                         if ctr.distance_to(j.position) < 1600.0:
-                            var sb = StaticBody2D.new(); sb.position = ctr; sb.collision_layer = 2
+                            var sb = StaticBody2D.new(); sb.position = ctr; sb.collision_layer = 2; sb.collision_mask = 1
                             var cs = CollisionShape2D.new(); var sh = RectangleShape2D.new()
                             sh.extents = Vector2(max(dem.x, 8.0), max(dem.y, 8.0))
                             cs.shape = sh; sb.add_child(cs); add_child(sb); corps_collisions_actifs.append(sb)
