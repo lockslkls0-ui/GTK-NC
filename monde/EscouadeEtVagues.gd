@@ -5,10 +5,13 @@ var _t_draw := 0.0
 var autos_convoi := Dictionary()
 
 func _zone_danger(p : Vector2) -> int:
+    var m = get_parent()
+    var camp : int = m.geo.camp_joueur if (m != null and m.get("geo") != null) else 0
+    # Saint-Louis : Sanctuaire inviolable (0 attaque) pour Coutume (0), Danger Extrême (3) pour Institutions (1) !
+    if p.distance_to(Vector2(155000.0, -95000.0)) < 85000.0:
+        return 0 if camp == 0 else 3
     # Îles Loyauté, Île des Pins, Bélep : 0 attaque
     if p.x > 750000.0 or p.y > 380000.0: return 0
-    # Saint-Louis (Mont-Dore) & Grand Sud : 0 attaque
-    if p.distance_to(Vector2(155000.0, -95000.0)) < 85000.0: return 0
     if p.x > 210000.0 and p.y > 40000.0: return 0
     # Agglomération Sud (Nouméa, Dumbéa, Païta, Mont-Dore hors Saint-Louis) : zone active
     if p.x > -450000.0 and p.x < 230000.0 and p.y > -360000.0 and p.y < 140000.0: return 2
@@ -23,10 +26,10 @@ func _process(delta):
     var j = m.joueur; var pj : Vector2 = j.position
     var zd : int = _zone_danger(pj)
     _t_vague += delta
-    var delai : float = 95.0 if zd == 2 else 150.0
+    var delai : float = 35.0 if zd == 3 else (95.0 if zd == 2 else 150.0)
     if zd > 0 and _t_vague >= delai:
         _t_vague = 0.0
-        var nb_en : int = 2 if zd == 2 else 1
+        var nb_en : int = 5 if zd == 3 else (2 if zd == 2 else 1)
         for _i in range(nb_en): m.pop.spawn_ennemi(pj, m.vague)
         m.hud.msg_label.text = "⚠️ Patrouille hostile (" + str(nb_en) + ") repérée dans le secteur !"
     var pl_lib : int = int(j.vehicule_ref.get_meta("places")) - 1 if (j.en_vehicule and j.vehicule_ref != null and j.vehicule_ref.has_meta("places")) else 0
