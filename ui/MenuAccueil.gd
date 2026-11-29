@@ -51,6 +51,5 @@ func _on_charger(nom_f : String):
 func _on_quitter():
     get_tree().quit()
 
-func _unhandled_input(event):
-    if visible and ((event is InputEventScreenTouch and event.pressed) or (event is InputEventMouseButton and event.pressed)):
-        _on_nouvelle()
+func _unhandled_input(_event):
+    pass

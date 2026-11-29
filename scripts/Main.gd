@@ -3,6 +3,7 @@ const GeoScript = preload("res://monde/GeopolitiqueNC.gd")
 var geo = null
 
 const AccueilScript = preload("res://ui/MenuAccueil.gd")
+const TactileScript = preload("res://ui/ControlesTactiles.gd")
 const BrumeScript = preload("res://monde/BrouillardDecouverte.gd")
 const MeteoScript = preload("res://monde/MeteoAmbianceNC.gd")
 var menu_accueil = null
@@ -66,7 +67,7 @@ var projectiles = []
 func _ready():
     randomize()
     OS.low_processor_usage_mode = true
-    Engine.target_fps = 30
+    Engine.target_fps = 24
     carte = CarteScript.new(); add_child(carte); carte.construire_carte("res://carte_noumea.json")
     constr = ConstrScript.new(); add_child(constr)
     armes = ArmesScript.new(); add_child(armes)
@@ -95,6 +96,7 @@ func _ready():
     hud = HudScript.new(); var br := BrumeScript.new(); br.name = "BrouillardDecouverte"; add_child(br)
     geo = GeoScript.new(); geo.name = "GeopolitiqueNC"; add_child(geo)
     add_child(hud)
+    add_child(TactileScript.new())
     if hud.get("save_panel") != null: hud.save_panel.main_ref = self
     if hud.get("respawn_panel") != null: hud.respawn_panel.main_ref = self
     hud.btn_aide.connect("pressed", self, "_toggle_aide")
@@ -164,7 +166,8 @@ func _physics_process(delta):
             joueur.energie = min(joueur.energie_max, joueur.energie + 18.0 * delta)
     if armes.cooldown > 0: armes.cooldown -= delta
     if Input.is_key_pressed(KEY_SPACE) and armes.cooldown <= 0 and not hud.aide_panel.visible and not hud.carte_panel.visible:
-        var err = armes.tirer(joueur.position, (get_global_mouse_position() - joueur.position).normalized(), self, projectiles)
+        var dir_tir := Vector2.RIGHT.rotated(joueur.corps_visuel.rotation) if (OS.get_name() == "Android" or OS.get_name() == "iOS") else (get_global_mouse_position() - joueur.position).normalized()
+                var err = armes.tirer(joueur.position, dir_tir, self, projectiles)
         if err == "": audio.p_tir.play()
         else: hud.flash_msg(err)
     if false and est_nuit:
@@ -316,7 +319,8 @@ func _input(event):
                 bois += coupe; gagner_xp(12.0, "Récolte de bois"); audio.p_ok.play()
                 hud.flash_msg("🪓 Arbre coupé ! +" + str(coupe) + " bois & +12 XP (Total : " + str(bois) + ")")
             elif armes.cooldown <= 0:
-                var err = armes.tirer(joueur.position, (get_global_mouse_position() - joueur.position).normalized(), self, projectiles)
+                var dir_tir := Vector2.RIGHT.rotated(joueur.corps_visuel.rotation) if (OS.get_name() == "Android" or OS.get_name() == "iOS") else (get_global_mouse_position() - joueur.position).normalized()
+                var err = armes.tirer(joueur.position, dir_tir, self, projectiles)
                 if err == "": audio.p_tir.play()
                 else: hud.flash_msg(err)
         elif false and event.button_index == BUTTON_RIGHT and not hud.aide_panel.visible and not joueur.en_vehicule:

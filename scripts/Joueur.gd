@@ -41,6 +41,7 @@ var pv_max := 100.0
 var energie := 100.0
 var energie_max := 100.0
 var en_vehicule := false
+var dir_mobile := Vector2.ZERO
 var vehicule_ref : Node2D = null
 
 func _ready():
@@ -107,6 +108,9 @@ func _physics_process(delta):
     if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_Q): dir.x -= 1
     if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S): dir.y += 1
     if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z): dir.y -= 1
+    if dir_mobile.length() > 0.12:
+        dir = dir_mobile
+        if not en_vehicule: corps_visuel.rotation = dir.angle()
     if en_vehicule and vehicule_ref != null:
         var v_act = vehicule_ref.get_meta("vit")
         if dir.length() > 0 and v_act > 0.0:
