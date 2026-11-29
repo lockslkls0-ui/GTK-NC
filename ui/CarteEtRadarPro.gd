@@ -10,10 +10,15 @@ func charger_silhouette():
     var nb : int = f.get_32()
     for i in range(nb):
         if f.get_position() + 34 > f.get_len(): break
-        var c : int = f.get_8(); f.get_8(); f.get_float(); f.get_float()
-        var p0 := Vector2(f.get_float(), f.get_float()); var p1 := Vector2(f.get_float(), f.get_float()); var p2 := Vector2(f.get_float(), f.get_float())
-        if c == 1 and i % 8 == 0:
-            var t := Array(); t.append(_j2c(p0)); t.append(_j2c(p1)); t.append(_j2c(p2)); tris_terre.append(t)
+        var c : int = f.get_8(); f.get_8()
+        var cx : float = f.get_float(); var cy : float = f.get_float()
+        var p0 := Vector2(f.get_float(), f.get_float())
+        var p1 := Vector2(f.get_float(), f.get_float())
+        var p2 := Vector2(f.get_float(), f.get_float())
+        if c == 1 and i % 6 == 0:
+            var t := Array()
+            t.append(Vector2(cx, cy)); t.append(_j2c(p0)); t.append(_j2c(p1)); t.append(_j2c(p2))
+            tris_terre.append(t)
     f.close()
 
 func _j2c(p : Vector2) -> Vector2:
@@ -36,10 +41,16 @@ func _gui_input(event):
 
 func _draw():
     var main = get_tree().get_root().get_node_or_null("Main")
+    var brume = main.get_node_or_null("BrouillardDecouverte") if main != null else null
     var tri := PoolVector2Array(); tri.resize(3)
     var c_ile := PoolColorArray(); c_ile.append(Color(0.24, 0.62, 0.32)); c_ile.append(Color(0.24, 0.62, 0.32)); c_ile.append(Color(0.24, 0.62, 0.32))
     for t in tris_terre:
-        var a := Array(t); tri.set(0, a.pop_front()); tri.set(1, a.pop_front()); tri.set(2, a.pop_front())
+        var a := Array(t)
+        var ctr : Vector2 = a.pop_front()
+        if brume != null:
+            var cle := str(int(floor(ctr.x / 2800.0))) + "_" + str(int(floor(ctr.y / 2800.0)))
+            if not brume.zones_vues.has(cle): continue
+        tri.set(0, a.pop_front()); tri.set(1, a.pop_front()); tri.set(2, a.pop_front())
         draw_primitive(tri, c_ile, PoolVector2Array())
     if main != null and main.get("joueur") != null:
         var pj := _j2c(main.joueur.position)
