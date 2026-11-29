@@ -4,8 +4,8 @@ var main_ref = null
 
 func _ready():
     color = Color(0.04, 0.06, 0.10, 0.94); rect_position = Vector2(340, 190); rect_size = Vector2(600, 280); visible = false
-    var t := Label.new(); t.text = "💀 RÉAPPARITION — CHOISIS TON POINT DE SAUVEGARDE"; t.rect_position = Vector2(45, 25); add_child(t)
-    var b1 := Button.new(); b1.text = "🛖 Revivre dans ma Cabane construite (Par défaut)"; b1.rect_position = Vector2(45, 85); b1.rect_size = Vector2(510, 48); b1.focus_mode = Control.FOCUS_NONE
+    var t := Label.new(); t.text = "🛖 VOYAGE RAPIDE & RÉAPPARITION — CABANES / TRIBU"; t.rect_position = Vector2(45, 25); add_child(t)
+    var b1 := Button.new(); b1.text = "🛖 🛖 Aller / Revivre à ma Cabane construite"; b1.rect_position = Vector2(45, 85); b1.rect_size = Vector2(510, 48); b1.focus_mode = Control.FOCUS_NONE
     b1.connect("pressed", self, "_on_cabane"); add_child(b1)
     var b2 := Button.new(); b2.text = "🌴 Revivre à la Tribu de départ (Houaïlou)"; b2.rect_position = Vector2(45, 155); b2.rect_size = Vector2(510, 48); b2.focus_mode = Control.FOCUS_NONE
     b2.connect("pressed", self, "_on_tribu"); add_child(b2)

@@ -29,7 +29,7 @@ func _draw():
     if m == null or m.get("joueur") == null: return
     var jp : Vector2 = m.joueur.position
     var z_act : float = m.joueur.cam.zoom.x if m.joueur.cam != null else 1.0
-    var r_cases : int = int(clamp(ceil((1600.0 * z_act) / PAS) + 1, 4, 24))
+    var r_cases : int = int(clamp(ceil((1100.0 * z_act) / PAS) + 1, 2, 7))
     var gx := int(floor(jp.x / PAS))
     var gy := int(floor(jp.y / PAS))
     var col_brume := Color(0.03, 0.08, 0.13, 0.92)

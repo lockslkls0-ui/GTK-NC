@@ -64,7 +64,7 @@ var projectiles = []
 func _ready():
     randomize()
     OS.low_processor_usage_mode = true
-    Engine.target_fps = 22
+    Engine.target_fps = 30
     carte = CarteScript.new(); add_child(carte); carte.construire_carte("res://carte_noumea.json")
     constr = ConstrScript.new(); add_child(constr)
     armes = ArmesScript.new(); add_child(armes)
@@ -378,6 +378,9 @@ func _input(event):
                                 vivres += 3; bois += 15; metal += 10
                                 hud.flash_msg("🏪 [" + nom_p + "] : Ravitaillement (+3 vivres, +15 bois, +10 métal) !")
                             audio.p_ok.play(); break
+                if not fait_e and joueur.position.distance_to(monde.mission_cible) < 220.0:
+                    fait_e = true; monde.mission_action_faite = true; vivres += 3; bois += 15; audio.p_ok.play()
+                    hud.flash_msg("🏪 Ravitaillement récupéré à " + monde.mission_lieu_nom + " ! Parle à " + monde.mission_pnj_nom + " [Y] !")
                 if not fait_e: hud.flash_msg("ℹ️ Approche-toi d'un coffre, magasin, station, dispensaire ou gendarmerie [E].")
             KEY_Y:
                 var gain_m = monde.valider_dialogue_pnj(joueur.position, hud)

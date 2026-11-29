@@ -68,14 +68,15 @@ func initialiser_trafic(pts_routes : Array, lieux_carte : Array = [], liste_pois
         v.add_child(car); v.set_meta("idx", idx_dep); add_child(v); trafic_autos.append(v)
 
 func _choisir_poi_proche(ref_pos : Vector2, cat_voulue : String) -> Dictionary:
-    var meilleur := Dictionary(); var d_best := 250000.0
+    var meilleur := Dictionary(); var d_best := 350000.0
     for po in pois_reels:
         var apo := Array(po)
         if apo.size() < 3: continue
-        var pp : Vector2 = apo.pop_front(); var cat : String = apo.pop_front(); var nom_p : String = apo.pop_front()
-        if cat == cat_voulue and nom_p != "":
+        var pp : Vector2 = apo.pop_front(); var cat : String = apo.pop_front().to_lower(); var nom_p : String = apo.pop_front()
+        var ok_cat := (cat == cat_voulue) or (cat_voulue == "magasin" and ("mag" in cat or "shop" in cat or "super" in cat or "alim" in cat)) or (cat_voulue == "station" and ("stat" in cat or "fuel" in cat)) or (cat_voulue == "hopital" and ("hop" in cat or "disp" in cat or "pharma" in cat)) or (cat_voulue == "police" and ("pol" in cat or "gend" in cat))
+        if ok_cat and nom_p != "":
             var d := pp.distance_to(ref_pos)
-            if d > 180.0 and d < d_best:
+            if d > 120.0 and d < d_best:
                 d_best = d; meilleur = {"pos": pp, "nom": nom_p}
     return meilleur
 

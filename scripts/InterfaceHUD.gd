@@ -41,24 +41,24 @@ var cur_m_c := PoolColorArray()
 
 func _ready():
     layer = 10
-    var fond = ColorRect.new(); fond.color = Color(0.05, 0.08, 0.12, 0.84); fond.rect_position = Vector2(12, 10); fond.rect_size = Vector2(810, 128); add_child(fond)
+    var fond = ColorRect.new(); fond.color = Color(0.05, 0.08, 0.12, 0.84); fond.rect_position = Vector2(12, 10); fond.rect_size = Vector2(810, 134); add_child(fond)
     barre_pv = creer_jauge(Vector2(22, 18), 190, Color(0.90, 0.20, 0.22))
     barre_energie = creer_jauge(Vector2(225, 18), 190, Color(0.95, 0.78, 0.18))
     barre_essence = creer_jauge(Vector2(428, 18), 190, Color(0.20, 0.78, 0.95))
-    hud_label = Label.new(); hud_label.rect_position = Vector2(22, 42); hud_label.add_color_override("font_color", Color(1, 0.96, 0.80)); add_child(hud_label)
+    hud_label = Label.new(); hud_label.rect_position = Vector2(22, 62); hud_label.add_color_override("font_color", Color(1, 0.96, 0.80)); add_child(hud_label)
     xp_bar = ProgressBar.new()
-    xp_bar.rect_position = Vector2(22, 108)
+    xp_bar.rect_position = Vector2(22, 114)
     xp_bar.rect_size = Vector2(240, 14)
     xp_bar.max_value = 500.0
     xp_bar.modulate = Color(0.28, 0.78, 1.0)
     add_child(xp_bar)
 
     lbl_stats_perso = Label.new()
-    lbl_stats_perso.rect_position = Vector2(272, 106)
+    lbl_stats_perso.rect_position = Vector2(272, 112)
     lbl_stats_perso.add_color_override("font_color", Color(0.88, 0.96, 1.0))
     add_child(lbl_stats_perso)
 
-    msg_label = Label.new(); msg_label.rect_position = Vector2(22, 138); msg_label.add_color_override("font_color", Color(0.35, 1.0, 0.65)); add_child(msg_label)
+    msg_label = Label.new(); msg_label.rect_position = Vector2(22, 148); msg_label.add_color_override("font_color", Color(0.35, 1.0, 0.65)); add_child(msg_label)
     btn_aide = Button.new(); btn_aide.text = "⚙️ Commandes [Échap]"; btn_aide.focus_mode = Control.FOCUS_NONE; btn_aide.rect_position = Vector2(835, 14); btn_aide.rect_size = Vector2(165, 34); add_child(btn_aide)
     btn_carte = Button.new(); btn_carte.text = "🗺️ Carte NC [M]"; btn_carte.focus_mode = Control.FOCUS_NONE; btn_carte.rect_position = Vector2(835, 54); btn_carte.rect_size = Vector2(165, 34); add_child(btn_carte)
     btn_zoom_in = Button.new(); btn_zoom_in.text = "🔍+"; btn_zoom_in.focus_mode = Control.FOCUS_NONE; btn_zoom_in.rect_position = Vector2(1008, 14); btn_zoom_in.rect_size = Vector2(48, 34); add_child(btn_zoom_in)
@@ -67,13 +67,13 @@ func _ready():
     var r_h = ColorRect.new(); r_h.color = Color(0.1, 0.45, 0.3); r_h.rect_position = Vector2(835, 182); r_h.rect_size = Vector2(165, 1); add_child(r_h)
     var r_v = ColorRect.new(); r_v.color = Color(0.1, 0.45, 0.3); r_v.rect_position = Vector2(917, 100); r_v.rect_size = Vector2(1, 165); add_child(r_v)
     var rj = ColorRect.new(); rj.color = Color(1.0, 1.0, 1.0); rj.rect_position = Vector2(915, 180); rj.rect_size = Vector2(5, 5); add_child(rj)
-    bar_armure = ProgressBar.new(); bar_armure.max_value = 100.0; bar_armure.rect_position = Vector2(16, 62); bar_armure.rect_size = Vector2(150, 14); bar_armure.percent_visible = false; bar_armure.modulate = Color(0.25, 0.65, 1.0); add_child(bar_armure)
-    bar_veh = ProgressBar.new(); bar_veh.max_value = 100.0; bar_veh.rect_position = Vector2(176, 62); bar_veh.rect_size = Vector2(150, 14); bar_veh.percent_visible = false; bar_veh.modulate = Color(0.95, 0.65, 0.15); add_child(bar_veh)
+    bar_armure = ProgressBar.new(); bar_armure.max_value = 100.0; bar_armure.rect_position = Vector2(22, 40); bar_armure.rect_size = Vector2(150, 14); bar_armure.percent_visible = false; bar_armure.modulate = Color(0.25, 0.65, 1.0); add_child(bar_armure)
+    bar_veh = ProgressBar.new(); bar_veh.max_value = 100.0; bar_veh.rect_position = Vector2(225, 40); bar_veh.rect_size = Vector2(150, 14); bar_veh.percent_visible = false; bar_veh.modulate = Color(0.95, 0.65, 0.15); add_child(bar_veh)
     lbl_pv = Label.new(); lbl_pv.rect_position = Vector2(28, 17); add_child(lbl_pv)
     lbl_en = Label.new(); lbl_en.rect_position = Vector2(231, 17); add_child(lbl_en)
     lbl_ess = Label.new(); lbl_ess.rect_position = Vector2(434, 17); add_child(lbl_ess)
-    lbl_arm = Label.new(); lbl_arm.rect_position = Vector2(22, 61); add_child(lbl_arm)
-    lbl_veh = Label.new(); lbl_veh.rect_position = Vector2(182, 61); add_child(lbl_veh)
+    lbl_arm = Label.new(); lbl_arm.rect_position = Vector2(28, 39); add_child(lbl_arm)
+    lbl_veh = Label.new(); lbl_veh.rect_position = Vector2(231, 39); add_child(lbl_veh)
     minimap_pro = CarteProScript.new()
     minimap_pro.est_grande_carte = false
     minimap_pro.rect_position = Vector2(835, 100)
@@ -172,6 +172,14 @@ func maj_texte(pv : float, en : float, ess : float, est_nuit : bool, vague : int
     if lbl_pv != null: lbl_pv.text = "❤️ Santé : " + str(int(pv)) + "%"
     if lbl_en != null: lbl_en.text = "⚡ Énergie : " + str(int(en)) + "%"
     if lbl_ess != null: lbl_ess.text = "⛽ Essence : " + str(int(ess)) + "%"
-    var moment = "🌙 NUIT — VAGUE " + str(vague) if est_nuit else "☀️ JOUR — VAGUE " + str(vague)
+    var h_txt := ""
+    var m_p = get_parent()
+    if m_p != null:
+        for ch_n in m_p.get_children():
+            if ch_n.get("heure_jeu") != null:
+                var hj : float = float(ch_n.heure_jeu)
+                h_txt = " [" + str(int(hj)).pad_zeros(2) + "h" + str(int((hj - floor(hj)) * 60.0)).pad_zeros(2) + "]"
+                break
+    var moment = ("🌙 NUIT" if est_nuit else "☀️ JOUR") + h_txt + " — VAGUE " + str(vague)
     var auto_txt = "🚙 " + veh_nom + " (" + str(int(ess)) + "%)" if veh_nom != "" else "🏃 À pied ([F] Véhicule)"
     hud_label.text = "❤️ PV: " + str(int(pv)) + " | ⚡ Énergie: " + str(int(en)) + " | ⛽ Essence: " + str(int(ess)) + "% | " + moment + "\n🔫 " + arme_nom + " (" + str(ch) + " | Rés: " + str(res) + ") [Tab/R/B] | 🤝 Escouade: " + str(nb_al) + " | " + auto_txt + "\n🪵 Bois: " + str(bois) + " | 🔩 Métal: " + str(metal) + " | 🛢️ Bidons: " + str(bidons) + " | 🥫 Vivres: " + str(vivres) + " | [L] Échelle [V] Bâtiment [E] Fouiller"
