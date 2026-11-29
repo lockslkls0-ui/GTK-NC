@@ -1,4 +1,6 @@
 extends Node2D
+const GeoScript = preload("res://monde/GeopolitiqueNC.gd")
+var geo = null
 
 const AccueilScript = preload("res://ui/MenuAccueil.gd")
 const BrumeScript = preload("res://monde/BrouillardDecouverte.gd")
@@ -268,7 +270,7 @@ func gerer_combat(delta):
                     pop.ennemis.remove(j)
                     bois += 6
                     metal += 3
-                    armes.reserve += 5; gagner_xp(25.0, "Cible neutralisée")
+                    armes.reserve += 5; gagner_xp(25.0, "Cible neutralisée"); if geo != null: geo.ajouter_influence(joueur.position, 15.0, "Secteur sécurisé")
                 break
         if v <= 0 or hit:
             p.queue_free()
@@ -415,7 +417,7 @@ func _input(event):
             KEY_G:
                 for a in pop.allies:
                     if not a.get_meta("recrute") and joueur.position.distance_to(a.position) < 380.0:
-                        a.set_meta("recrute", true); if a.has_meta("cible_feu"): a.remove_meta("cible_feu"); audio.p_ok.play(); gagner_xp(30.0, "Cousin recruté")
+                        a.set_meta("recrute", true); if a.has_meta("cible_feu"): a.remove_meta("cible_feu"); audio.p_ok.play(); gagner_xp(30.0, "Cousin recruté"); if geo != null: geo.ajouter_influence(joueur.position, 10.0, "Ralliement")
                         hud.flash_msg("🤝 Cousin / Allié recruté dans ton équipe !"); break
             KEY_P:
                 hud.tel_panel.visible = not hud.tel_panel.visible

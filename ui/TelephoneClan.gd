@@ -6,22 +6,54 @@ var champ_nom : LineEdit
 
 func _ready():
     color = Color(0.05, 0.09, 0.14, 0.96)
-    rect_position = Vector2(310, 110); rect_size = Vector2(660, 460); visible = false
-    var titre := Label.new(); titre.text = "📱 RADIO DU CLAN & MULTIJOUEUR EN LIGNE / LAN — GTK-NC"; titre.rect_position = Vector2(24, 16); add_child(titre)
-    lbl_info = Label.new(); lbl_info.rect_position = Vector2(24, 46); lbl_info.text = "Actions radio ou connexion multijoueur (LAN & Internet) :"; add_child(lbl_info)
-    _btn("📦 Parachutage Clan (1000 F : +1 Bombe, +30 Balles, +1 Bidon)", Vector2(24, 84), "_on_para")
-    _btn("🚙 Appeler Cousins en Renfort (800 F : +2 Alliés armés)", Vector2(24, 134), "_on_renfort")
-    _btn("📡 Nouvelle Mission d'Urgence Radio (Gratuit)", Vector2(24, 184), "_on_mission")
-    champ_nom = LineEdit.new(); champ_nom.text = "Guerrier NC"; champ_nom.rect_position = Vector2(24, 244); champ_nom.rect_size = Vector2(260, 36); add_child(champ_nom)
-    champ_ip = LineEdit.new(); champ_ip.placeholder_text = "IP serveur (ex: 192.168.0.106 ou IP en ligne)"; champ_ip.rect_position = Vector2(296, 244); champ_ip.rect_size = Vector2(340, 36); add_child(champ_ip)
-    var b_host := Button.new(); b_host.text = "🌐 Héberger (LAN + En Ligne)"; b_host.rect_position = Vector2(24, 290); b_host.rect_size = Vector2(300, 42); b_host.focus_mode = 0
+    rect_position = Vector2(290, 90); rect_size = Vector2(700, 520); visible = false
+    var titre := Label.new(); titre.text = "📱 RADIO DU CLAN, GPS LIEUX & MULTIJOUEUR — GTK-NC"; titre.rect_position = Vector2(24, 14); add_child(titre)
+    lbl_info = Label.new(); lbl_info.rect_position = Vector2(24, 42); lbl_info.text = "Géolocalise un lieu proche sur le GPS, appelle le clan ou joue en réseau :"; add_child(lbl_info)
+    _btn_gps("🏪 Magasin", Vector2(24, 74), "magasin")
+    _btn_gps("⛽ Station", Vector2(180, 74), "station")
+    _btn_gps("🏥 Hôpital", Vector2(336, 74), "hopital")
+    _btn_gps("🚓 Police", Vector2(492, 74), "police")
+    _btn("📦 Parachutage Clan (1000 F : +1 Bombe, +30 Balles, +1 Bidon)", Vector2(24, 126), "_on_para")
+    _btn("🚙 Appeler Cousins en Renfort (800 F : +2 Alliés armés)", Vector2(24, 174), "_on_renfort")
+    _btn("📡 Nouvelle Mission d'Urgence Radio (Gratuit)", Vector2(24, 222), "_on_mission")
+    champ_nom = LineEdit.new(); champ_nom.text = "Guerrier NC"; champ_nom.rect_position = Vector2(24, 280); champ_nom.rect_size = Vector2(280, 36); add_child(champ_nom)
+    champ_ip = LineEdit.new(); champ_ip.placeholder_text = "IP serveur (LAN ou En Ligne)"; champ_ip.rect_position = Vector2(316, 280); champ_ip.rect_size = Vector2(360, 36); add_child(champ_ip)
+    var b_host := Button.new(); b_host.text = "🌐 Héberger (LAN + En Ligne)"; b_host.rect_position = Vector2(24, 326); b_host.rect_size = Vector2(320, 42); b_host.focus_mode = 0
     b_host.connect("pressed", self, "_on_host"); add_child(b_host)
-    var b_join := Button.new(); b_join.text = "🔗 Rejoindre la partie"; b_join.rect_position = Vector2(336, 290); b_join.rect_size = Vector2(300, 42); b_join.focus_mode = 0
+    var b_join := Button.new(); b_join.text = "🔗 Rejoindre la partie"; b_join.rect_position = Vector2(356, 326); b_join.rect_size = Vector2(320, 42); b_join.focus_mode = 0
     b_join.connect("pressed", self, "_on_join"); add_child(b_join)
-    _btn("❌ Fermer la Radio [P]", Vector2(24, 396), "_on_fermer")
+    _btn("❌ Fermer la Radio [P]", Vector2(24, 462), "_on_fermer")
+
+func _btn_gps(txt : String, pos : Vector2, cat : String):
+    var b := Button.new(); b.text = txt; b.rect_position = pos; b.rect_size = Vector2(148, 40); b.focus_mode = 0
+    var args := Array(); args.append(cat)
+    b.connect("pressed", self, "_gps_vers", args); add_child(b)
+
+func _gps_vers(cat_v : String):
+    var m = get_tree().get_root().get_node_or_null("Main")
+    if m == null or m.get("carte") == null: return
+    var pj : Vector2 = m.joueur.position
+    var best_pos := Vector2.ZERO; var best_nom := ""; var d_min := 1e18
+    for po in m.carte.tous_pois:
+        var a := Array(po)
+        if a.size() < 3: continue
+        var pp : Vector2 = a.pop_front(); var c : String = a.pop_front().to_lower(); var nom_p : String = a.pop_front()
+        var match_c := (cat_v == "magasin" and not ("stat" in c or "fuel" in c or "hop" in c or "disp" in c or "pharma" in c or "pol" in c or "gend" in c)) or (cat_v == "station" and ("stat" in c or "fuel" in c or "ess" in c)) or (cat_v == "hopital" and ("hop" in c or "disp" in c or "pharma" in c or "med" in c)) or (cat_v == "police" and ("pol" in c or "gend" in c))
+        if match_c:
+            var d : float = pp.distance_to(pj)
+            if d > 60.0 and d < d_min:
+                d_min = d; best_pos = pp; best_nom = nom_p if nom_p != "" else cat_v.capitalize()
+    if best_nom == "":
+        lbl_info.text = "❌ Aucun lieu trouvé sur la carte pour : " + cat_v; return
+    m.monde.mission_cible = best_pos; m.monde.mission_lieu_nom = best_nom
+    if m.monde.balise_sol != null: m.monde.balise_sol.position = best_pos
+    var dist_m := int(d_min / 16.5)
+    var d_str := (str(dist_m) + " m") if dist_m < 1000 else (str(stepify(float(dist_m) / 1000.0, 0.1)) + " km")
+    m.hud.flash_msg("🧭 GPS Téléphone -> " + best_nom + " (" + d_str + ")", 5.0)
+    visible = false
 
 func _btn(txt : String, pos : Vector2, fn : String):
-    var b := Button.new(); b.text = txt; b.rect_position = pos; b.rect_size = Vector2(612, 40); b.focus_mode = 0
+    var b := Button.new(); b.text = txt; b.rect_position = pos; b.rect_size = Vector2(652, 40); b.focus_mode = 0
     b.connect("pressed", self, fn); add_child(b)
 
 func _on_host():
