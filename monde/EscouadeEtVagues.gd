@@ -59,6 +59,7 @@ func _process(delta):
     if _t_draw >= 0.14:
         _t_draw = 0.0
         if m.pop.ennemis.size() > 0: m.pop.update()
+        update()
 
 func _combat_recrues_et_ennemis(m, j, delta):
     var pj : Vector2 = j.position
@@ -100,3 +101,15 @@ func _degats_equilibres(m, j, deg : float):
             var abs_a : float = min(m.armure, deg * 0.75)
             m.armure -= abs_a; deg -= abs_a
         j.pv = max(0.0, j.pv - deg)
+
+func _draw():
+    var m = get_parent()
+    if m == null or m.get("pop") == null: return
+    for a in m.pop.allies:
+        if is_instance_valid(a) and a.visible and a.get_meta("recrute"):
+            if not a.has_meta("hp"): a.set_meta("hp", 120.0)
+            var hp : float = float(a.get_meta("hp"))
+            var r : float = clamp(hp / 120.0, 0.0, 1.0)
+            var p : Vector2 = a.position + Vector2(-18, -28)
+            draw_rect(Rect2(p, Vector2(36, 5)), Color(0.1, 0.1, 0.1, 0.85))
+            draw_rect(Rect2(p, Vector2(36.0 * r, 5)), Color(0.22, 0.90, 0.36))

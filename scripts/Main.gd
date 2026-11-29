@@ -101,7 +101,7 @@ func _ready():
     generer_caisses(120)
     pnj.creer_pnj_mission(monde.mission_cible, monde.mission_pnj_nom)
     pnj.spawner_civils_a_secourir(monde.mission_cible, 3)
-    hud.msg_label.text = "🌴 " + monde.mission_titre
+    hud.flash_msg("🌴 " + monde.mission_titre)
     menu_accueil = AccueilScript.new(); menu_accueil.main_ref = self; add_child(menu_accueil); menu_accueil.actualiser()
     get_tree().paused = true
 
@@ -146,12 +146,12 @@ func _physics_process(delta):
         if not est_nuit: vague += 1
         else:
             pass
-            hud.msg_label.text = "🌙 LA NUIT TOMBE ! Des attaquants en noir approchent de ton camp !"
+            hud.flash_msg("🌙 LA NUIT TOMBE ! Des attaquants en noir approchent de ton camp !")
     if joueur.en_vehicule and joueur.vehicule_ref != null:
         var ess = joueur.vehicule_ref.get_meta("essence")
         if ess <= 0.0:
             joueur.vehicule_ref.set_meta("vit", 0.0)
-            hud.msg_label.text = "⛽ PANNE SÈCHE ! Appuie sur [T] avec un bidon ou à la station !"
+            hud.flash_msg("⛽ PANNE SÈCHE ! Appuie sur [T] avec un bidon ou à la station !")
         else:
             joueur.vehicule_ref.set_meta("vit", joueur.vehicule_ref.get_meta("vit_max"))
             if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_RIGHT):
@@ -163,7 +163,7 @@ func _physics_process(delta):
     if Input.is_key_pressed(KEY_SPACE) and armes.cooldown <= 0 and not hud.aide_panel.visible and not hud.carte_panel.visible:
         var err = armes.tirer(joueur.position, (get_global_mouse_position() - joueur.position).normalized(), self, projectiles)
         if err == "": audio.p_tir.play()
-        else: hud.msg_label.text = err
+        else: hud.flash_msg(err)
     if false and est_nuit:
         spawn_timer -= delta
         if spawn_timer <= 0:
@@ -187,7 +187,7 @@ func _physics_process(delta):
     monde.maj_radar(hud, joueur.position, pop.allies, veh.vehicules, carte.points_cotes)
     var msg_b = eco.maj_bombes(delta, pop.ennemis, joueur)
     if msg_b != "":
-        hud.msg_label.text = msg_b; audio.p_boom.play(); shake_timer = 0.45; gagner_xp(40.0, "Explosif")
+        hud.flash_msg(msg_b); audio.p_boom.play(); shake_timer = 0.45; gagner_xp(40.0, "Explosif")
     gerer_combat(delta)
     var nb_al = 0
     for a in pop.allies:
@@ -210,9 +210,9 @@ func _physics_process(delta):
     if derniere_pos_xp == Vector2.ZERO: derniere_pos_xp = joueur.position
     dist_cumul_xp += joueur.position.distance_to(derniere_pos_xp)
     derniere_pos_xp = joueur.position
-    if dist_cumul_xp >= 8250.0:
+    if dist_cumul_xp >= 1650.0:
         dist_cumul_xp = 0.0
-        gagner_xp(15.0, "Exploration 500 m")
+        gagner_xp(8.0, "Exploration 100 m")
     var pv_veh_txt := ""
     if joueur.en_vehicule and joueur.vehicule_ref != null:
         if not joueur.vehicule_ref.has_meta("pv_veh"): joueur.vehicule_ref.set_meta("pv_veh", 100.0)
@@ -233,13 +233,13 @@ func gagner_xp(pts : float, raison : String = ""):
         joueur.pv_max += 10
         joueur.pv = joueur.pv_max
         armure = min(armure_max, armure + 20.0)
-        hud.msg_label.text = "⭐ NIVEAU " + str(niveau) + " ATTEINT ! PV Max +10 & Armure +20 (" + raison + ")"
+        hud.flash_msg("⭐ NIVEAU " + str(niveau) + " ATTEINT ! PV Max +10 & Armure +20 (" + raison + ")")
 
 func gerer_combat(delta):
     for i in range(projectiles.size() - 1, -1, -1):
         var p = projectiles[i]; p.position += p.get_meta("dir") * 680.0 * delta; var v = p.get_meta("vie") - delta; p.set_meta("vie", v); var hit = false
         var msg_e = veh.verifier_explosion_pompe(p.position, pop.ennemis, joueur)
-        if msg_e != "": hud.msg_label.text = msg_e; audio.p_boom.play(); hit = true
+        if msg_e != "": hud.flash_msg(msg_e); audio.p_boom.play(); hit = true
         if p.has_meta("ennemi") and p.position.distance_to(joueur.position) < 28.0:
             hit = true
             if joueur.en_vehicule and joueur.vehicule_ref != null:
@@ -248,10 +248,10 @@ func gerer_combat(delta):
                 joueur.vehicule_ref.set_meta("pv_veh", pv_v)
                 var e_v = joueur.vehicule_ref.get_meta("essence") - 5.0
                 joueur.vehicule_ref.set_meta("essence", max(0.0, e_v))
-                hud.msg_label.text = "💥 Véhicule touché ! Vie véhicule : " + str(int(pv_v)) + "%"
+                hud.flash_msg("💥 Véhicule touché ! Vie véhicule : " + str(int(pv_v)) + "%")
                 if pv_v <= 0.0:
                     joueur.en_vehicule = false; joueur.vehicule_ref = null
-                    hud.msg_label.text = "🔥 Véhicule hors service ! Sors à pied ou répare avec [T] !"
+                    hud.flash_msg("🔥 Véhicule hors service ! Sors à pied ou répare avec [T] !")
             else:
                 var deg : float = p.get_meta("degats")
                 if armure > 0.0:
@@ -288,7 +288,7 @@ func gerer_combat(delta):
             if not joueur.vehicule_ref.has_meta("pv_veh"): joueur.vehicule_ref.set_meta("pv_veh", 100.0)
             var pv_v2 = max(0.0, joueur.vehicule_ref.get_meta("pv_veh") - 8.0)
             joueur.vehicule_ref.set_meta("pv_veh", pv_v2)
-            hud.msg_label.text = "⚠️ Un assaillant frappe ton véhicule à l'arrêt ! Vie véhicule : " + str(int(pv_v2)) + "%"
+            hud.flash_msg("⚠️ Un assaillant frappe ton véhicule à l'arrêt ! Vie véhicule : " + str(int(pv_v2)) + "%")
             continue
         if not joueur.en_vehicule and not bat.sur_toit and en2.position.distance_to(joueur.position) < 46.0 and cd <= 0:
             en2.set_meta("cd", 1.0)
@@ -311,41 +311,41 @@ func _input(event):
             var coupe = carte.recolter_arbre_proche(joueur.position, 115.0) if (not joueur.en_vehicule and arme_ou_hache_proche()) else 0
             if coupe > 0:
                 bois += coupe; gagner_xp(12.0, "Récolte de bois"); audio.p_ok.play()
-                hud.msg_label.text = "🪓 Arbre coupé ! +" + str(coupe) + " bois & +12 XP (Total : " + str(bois) + ")"
+                hud.flash_msg("🪓 Arbre coupé ! +" + str(coupe) + " bois & +12 XP (Total : " + str(bois) + ")")
             elif armes.cooldown <= 0:
                 var err = armes.tirer(joueur.position, (get_global_mouse_position() - joueur.position).normalized(), self, projectiles)
                 if err == "": audio.p_tir.play()
-                else: hud.msg_label.text = err
+                else: hud.flash_msg(err)
         elif false and event.button_index == BUTTON_RIGHT and not hud.aide_panel.visible and not joueur.en_vehicule:
             if outil == 1 and bois >= 10:
                 bois -= 10; constr.poser_structure(get_global_mouse_position(), joueur.position, 1); gagner_xp(15.0, "Palissade")
-                hud.msg_label.text = "🪵 Palissade construite ! (-10 bois)"
+                hud.flash_msg("🪵 Palissade construite ! (-10 bois)")
             elif outil == 2 and bois >= 20 and metal >= 10:
                 bois -= 20; metal -= 10; constr.poser_structure(get_global_mouse_position(), joueur.position, 2); gagner_xp(30.0, "Cabane / Faré")
-                hud.msg_label.text = "🛖 Cabane / Faré refuge construit ! (-20 bois, -10 métal)"
+                hud.flash_msg("🛖 Cabane / Faré refuge construit ! (-20 bois, -10 métal)")
             elif outil == 3 and bois >= 15 and metal >= 15:
                 bois -= 15; metal -= 15; constr.poser_structure(get_global_mouse_position(), joueur.position, 3); gagner_xp(25.0, "Tourelle")
-                hud.msg_label.text = "🔫 Tourelle installée ! (-15 bois, -15 métal)"
+                hud.flash_msg("🔫 Tourelle installée ! (-15 bois, -15 métal)")
             else:
-                hud.msg_label.text = "❌ Ressources insuffisantes pour construire (Outil " + str(outil) + ") !"
+                hud.flash_msg("❌ Ressources insuffisantes pour construire (Outil " + str(outil) + ") !")
         elif event.button_index == BUTTON_WHEEL_UP: joueur.cam.zoom *= 0.75
         elif event.button_index == BUTTON_WHEEL_DOWN: joueur.cam.zoom *= 1.35
     elif event is InputEventKey and event.pressed:
         match event.scancode:
             KEY_ESCAPE: _toggle_aide()
             KEY_TAB:
-                hud.msg_label.text = armes.changer_arme()
+                hud.flash_msg(armes.changer_arme())
                 joueur.maj_visuel_arme(armes.arme_idx)
             KEY_V:
-                if not joueur.en_vehicule: hud.msg_label.text = bat.basculer(joueur, pres_dun_batiment())
+                if not joueur.en_vehicule: hud.flash_msg(bat.basculer(joueur, pres_dun_batiment()))
             KEY_C:
                 if vivres > 0:
                     vivres -= 1; joueur.pv = min(joueur.pv_max, joueur.pv + 25.0); joueur.energie = 100.0; audio.p_ok.play()
-                    hud.msg_label.text = "🥫 Vivres consommés (+25 PV & Énergie 100%) !"
+                    hud.flash_msg("🥫 Vivres consommés (+25 PV & Énergie 100%) !")
             KEY_E:
                 var fait_e := false
                 if bat.interieur_actif:
-                    fait_e = true; var rb : Dictionary = bat.fouiller_ou_repos(joueur); hud.msg_label.text = rb["msg"]; audio.p_ok.play()
+                    fait_e = true; var rb : Dictionary = bat.fouiller_ou_repos(joueur); hud.flash_msg(rb["msg"]); audio.p_ok.play()
                     if rb["butin"]: bois += 8; metal += 4; vivres += 1; gagner_xp(25.0, "Fouille bâtiment")
                 for i in range(caisses.size() - 1, -1, -1):
                     var c_pos : Vector2 = caisses[i].rect_position if caisses[i] is Control else caisses[i].position
@@ -367,18 +367,18 @@ func _input(event):
                                 bidons += 1
                                 if joueur.en_vehicule and joueur.vehicule_ref != null:
                                     joueur.vehicule_ref.set_meta("essence", 100.0); joueur.vehicule_ref.set_meta("pv_veh", 100.0)
-                                hud.msg_label.text = "⛽ [" + nom_p + "] : Plein + Réparation 100% + 1 bidon !"
+                                hud.flash_msg("⛽ [" + nom_p + "] : Plein + Réparation 100% + 1 bidon !")
                             elif cat == "hopital":
                                 joueur.pv = joueur.pv_max; joueur.energie = joueur.energie_max; vivres += 1
-                                hud.msg_label.text = "🏥 [" + nom_p + "] : Soins complets (100%) + 1 vivre !"
+                                hud.flash_msg("🏥 [" + nom_p + "] : Soins complets (100%) + 1 vivre !")
                             elif cat == "police":
                                 armes.reserve += 25; tenue_nom = "Gilet Tactique"; armure = 100.0
-                                hud.msg_label.text = "🚓 [" + nom_p + "] : +25 balles + Gilet Tactique (Armure 100%) !"
+                                hud.flash_msg("🚓 [" + nom_p + "] : +25 balles + Gilet Tactique (Armure 100%) !")
                             else:
                                 vivres += 3; bois += 15; metal += 10
-                                hud.msg_label.text = "🏪 [" + nom_p + "] : Ravitaillement (+3 vivres, +15 bois, +10 métal) !"
+                                hud.flash_msg("🏪 [" + nom_p + "] : Ravitaillement (+3 vivres, +15 bois, +10 métal) !")
                             audio.p_ok.play(); break
-                if not fait_e: hud.msg_label.text = "ℹ️ Approche-toi d'un coffre, magasin, station, dispensaire ou gendarmerie [E]."
+                if not fait_e: hud.flash_msg("ℹ️ Approche-toi d'un coffre, magasin, station, dispensaire ou gendarmerie [E].")
             KEY_Y:
                 var gain_m = monde.valider_dialogue_pnj(joueur.position, hud)
                 if gain_m > 0:
@@ -387,13 +387,13 @@ func _input(event):
             999991:
                 if bois >= 3:
                     bois -= 3; lumieres.allumer_feu(joueur.position + Vector2(36, 0).rotated(joueur.corps_visuel.rotation)); audio.p_ok.play()
-                    hud.msg_label.text = "🔥 Feu de camp allumé au briquet ! (-3 bois, éclaire la nuit & recharge l'énergie)"
-                else: hud.msg_label.text = "🪵 Il faut 3 bois pour allumer un feu de camp au briquet [B] !"
+                    hud.flash_msg("🔥 Feu de camp allumé au briquet ! (-3 bois, éclaire la nuit & recharge l'énergie)")
+                else: hud.flash_msg("🪵 Il faut 3 bois pour allumer un feu de camp au briquet [B] !")
             KEY_U:
                 joueur.lampe.visible = not joueur.lampe.visible
-                hud.msg_label.text = "🔦 Lampe torche : " + ("ALLUMÉE" if joueur.lampe.visible else "ÉTEINTE")
+                hud.flash_msg("🔦 Lampe torche : " + ("ALLUMÉE" if joueur.lampe.visible else "ÉTEINTE"))
             KEY_T:
-                var rp = veh.faire_le_plein(joueur.position, joueur.vehicule_ref, bidons); bidons = rp["bidons"]; hud.msg_label.text = rp["msg"]
+                var rp = veh.faire_le_plein(joueur.position, joueur.vehicule_ref, bidons); bidons = rp["bidons"]; hud.flash_msg(rp["msg"])
                 if joueur.en_vehicule and joueur.vehicule_ref != null and metal >= 5:
                     metal -= 5; joueur.vehicule_ref.set_meta("pv_veh", 100.0); hud.msg_label.text += " | 🔧 Carrosserie réparée (100%) !"
                 if rp["ok"]: audio.p_ok.play()
@@ -408,35 +408,35 @@ func _input(event):
                     for v in veh.vehicules:
                         if joueur.position.distance_to(v.position) < 120.0:
                             joueur.en_vehicule = true; joueur.vehicule_ref = v; joueur.corps_visuel.visible = false; joueur.position = v.position
-                            hud.msg_label.text = "🚙 Véhicule : " + v.get_meta("nom"); break
+                            hud.flash_msg("🚙 Véhicule : " + v.get_meta("nom")); break
             KEY_G:
                 for a in pop.allies:
                     if not a.get_meta("recrute") and joueur.position.distance_to(a.position) < 380.0:
                         a.set_meta("recrute", true); if a.has_meta("cible_feu"): a.remove_meta("cible_feu"); audio.p_ok.play(); gagner_xp(30.0, "Cousin recruté")
-                        hud.msg_label.text = "🤝 Cousin / Allié recruté dans ton équipe !"; break
+                        hud.flash_msg("🤝 Cousin / Allié recruté dans ton équipe !"); break
             KEY_P:
                 hud.tel_panel.visible = not hud.tel_panel.visible
             999992: pass
             KEY_K:
-                if not joueur.en_vehicule: hud.msg_label.text = eco.poser_coffre_qg(joueur.position)
+                if not joueur.en_vehicule: hud.flash_msg(eco.poser_coffre_qg(joueur.position))
             KEY_F1:
-                joueur.position = Vector2(0, 0); hud.carte_panel.visible = false; hud.msg_label.text = "🚁 Voyage rapide : Nouméa (Anse Vata)"
+                joueur.position = Vector2(0, 0); hud.carte_panel.visible = false; hud.flash_msg("🚁 Voyage rapide : Nouméa (Anse Vata)")
             KEY_F2:
-                joueur.position = Vector2(-2404668.3, -2049300.0); hud.carte_panel.visible = false; hud.msg_label.text = "🚁 Voyage rapide : Koné / Pouembout"
+                joueur.position = Vector2(-2404668.3, -2049300.0); hud.carte_panel.visible = false; hud.flash_msg("🚁 Voyage rapide : Koné / Pouembout")
             KEY_F3:
-                joueur.position = Vector2(-1440327.9, -1209450.0); hud.carte_panel.visible = false; hud.msg_label.text = "🚁 Voyage rapide : Bourail"
+                joueur.position = Vector2(-1440327.9, -1209450.0); hud.carte_panel.visible = false; hud.flash_msg("🚁 Voyage rapide : Bourail")
             KEY_F4:
-                joueur.position = Vector2(1593749.1, 599775.0); hud.carte_panel.visible = false; hud.msg_label.text = "🚤 Voyage rapide : Île des Pins (Kuto)"
+                joueur.position = Vector2(1593749.1, 599775.0); hud.carte_panel.visible = false; hud.flash_msg("🚤 Voyage rapide : Île des Pins (Kuto)")
             KEY_F6:
-                joueur.position = Vector2(1209509.1, -2284920.0); hud.carte_panel.visible = false; hud.msg_label.text = "🛩️ Voyage rapide : Lifou (Wé)"
+                joueur.position = Vector2(1209509.1, -2284920.0); hud.carte_panel.visible = false; hud.flash_msg("🛩️ Voyage rapide : Lifou (Wé)")
             KEY_F7:
-                joueur.position = monde.gps_vers_jeu(-21.2652, 165.6159); hud.carte_panel.visible = false; hud.msg_label.text = "🌴 Voyage rapide : Houaïlou (Tribu)"
+                joueur.position = monde.gps_vers_jeu(-21.2652, 165.6159); hud.carte_panel.visible = false; hud.flash_msg("🌴 Voyage rapide : Houaïlou (Tribu)")
             KEY_1:
-                outil = 1; hud.msg_label.text = "🔨 Construction [Clic Droit] : 1 = Palissade (10 bois)"
+                outil = 1; hud.flash_msg("🔨 Construction [Clic Droit] : 1 = Palissade (10 bois)")
             KEY_2:
-                outil = 2; hud.msg_label.text = "🛖 Construction [Clic Droit] : 2 = Cabane / Faré (20 bois, 10 métal)"
+                outil = 2; hud.flash_msg("🛖 Construction [Clic Droit] : 2 = Cabane / Faré (20 bois, 10 métal)")
             KEY_3:
-                outil = 3; hud.msg_label.text = "🔫 Construction [Clic Droit] : 3 = Tourelle (15 bois, 15 métal)"
+                outil = 3; hud.flash_msg("🔫 Construction [Clic Droit] : 3 = Tourelle (15 bois, 15 métal)")
 
 func arme_ou_hache_proche() -> bool:
     for en in pop.ennemis:

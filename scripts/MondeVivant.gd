@@ -11,6 +11,7 @@ var mission_bois_depart := 0
 var mission_chrono := 0.0
 var mission_num := 1
 var points_radar := []
+var _cd_radar := 0.0
 var reseau_routes := []
 var lieux_reels_carte := []
 var pois_reels := []
@@ -171,6 +172,9 @@ func maj_trafic_et_mission(delta : float, pos_joueur : Vector2, hud : CanvasLaye
     return 0
 
 func maj_radar(hud : CanvasLayer, pos_j : Vector2, allies : Array, vehicules : Array, cotes : Array = []):
+    _cd_radar += 0.045
+    if _cd_radar < 0.35: return
+    _cd_radar = 0.0
     for p in points_radar: p.queue_free()
     points_radar.clear()
     var centre = Vector2(917, 182); var ech = 0.035
