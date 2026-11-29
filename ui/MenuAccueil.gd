@@ -1,4 +1,6 @@
 extends CanvasLayer
+const CreatScript = preload("res://ui/MenuCreationPartie.gd")
+var menu_creat = null
 
 var main_ref = null
 var liste_box : VBoxContainer
@@ -36,10 +38,9 @@ func actualiser():
 
 func _on_nouvelle():
     visible = false
-    get_tree().paused = false
-    if main_ref != null:
-        main_ref.get_tree().paused = false
-        main_ref.hud.msg_label.text = "🌴 Nouvelle aventure démarrée à Houaïlou !"
+    if menu_creat == null:
+        menu_creat = CreatScript.new(); get_parent().add_child(menu_creat)
+    menu_creat.ouvrir(main_ref)
 
 func _on_charger(nom_f : String):
     get_tree().paused = false

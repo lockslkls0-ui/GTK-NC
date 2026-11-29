@@ -81,7 +81,7 @@ func _sauver_slot(nom_f : String):
     d["date_txt"] = date_lisible; d["x"] = m.joueur.position.x; d["y"] = m.joueur.position.y
     d["pv"] = m.joueur.pv; d["pv_max"] = m.joueur.pv_max; d["energie"] = m.joueur.energie
     d["armure"] = m.armure; d["niveau"] = m.niveau; d["xp"] = m.xp; d["xp_max"] = m.xp_max
-    d["vague"] = m.vague; d["argent"] = m.eco.argent; d["bois"] = m.bois; d["metal"] = m.metal
+    d["vague"] = m.vague; if m.get("geo") != null: d["orig_c"] = m.geo.origine_commune; d["orig_l"] = m.geo.origine_lieu; d["camp_j"] = m.geo.camp_joueur d["argent"] = m.eco.argent; d["bois"] = m.bois; d["metal"] = m.metal
     d["bidons"] = m.bidons; d["vivres"] = m.vivres; d["reserve"] = m.armes.reserve; d["armes_deb"] = m.armes.debloquees
     d["abri_ok"] = m.constr.a_un_abri; d["ax"] = m.constr.dernier_abri.x; d["ay"] = m.constr.dernier_abri.y
     d["constructions"] = cons_save; d["zones_vues"] = (m.get_node("BrouillardDecouverte").zones_vues.keys() if m.has_node("BrouillardDecouverte") else Array())
@@ -100,7 +100,7 @@ func _charger_fichier(nom_f : String):
     m.joueur.energie = float(d.get("energie", 100.0))
     m.armure = float(d.get("armure", 35.0)); m.niveau = int(d.get("niveau", 1))
     m.xp = float(d.get("xp", 0.0)); m.xp_max = float(d.get("xp_max", 120.0))
-    m.vague = int(d.get("vague", 1)); m.eco.argent = int(d.get("argent", 2500))
+    m.vague = int(d.get("vague", 1)); if m.get("geo") != null and d.has("camp_j"): m.geo.appliquer_equilibre_initial(str(d.get("orig_c", "Houaïlou")), str(d.get("orig_l", "Tribu")), int(d.get("camp_j", 0))) m.eco.argent = int(d.get("argent", 2500))
     m.bois = int(d.get("bois", 140)); m.metal = int(d.get("metal", 60))
     m.bidons = int(d.get("bidons", 2)); m.vivres = int(d.get("vivres", 5))
     m.armes.reserve = int(d.get("reserve", 180))

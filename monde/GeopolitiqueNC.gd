@@ -51,6 +51,25 @@ func _ready():
     _add_c("Maré", -21.5167, 167.9833, 40.0)
     _add_c("Ouvéa", -20.6500, 166.5667, 40.0)
 
+
+var origine_commune := "Houaïlou"
+var origine_lieu := "Tribu de Néâria"
+var camp_joueur := 0
+
+func appliquer_equilibre_initial(com_depart : String, lieu_depart : String, camp_id : int):
+    origine_commune = com_depart; origine_lieu = lieu_depart; camp_joueur = camp_id
+    var sud_urbain := Array(["Nouméa", "Dumbéa", "Païta", "Le Mont-Dore", "Boulouparis", "La Foa", "Bourail", "Koumac"])
+    for c in communes:
+        var nm : String = c["nom"]
+        var est_urb : bool = sud_urbain.has(nm)
+        if nm == com_depart:
+            var chez_soi_maj : bool = (camp_id == 0 and not est_urb) or (camp_id == 1 and est_urb)
+            c["inf"] = 88.0 if chez_soi_maj else 55.0
+        elif camp_id == 0:
+            c["inf"] = 55.0 if not est_urb else 10.0
+        else:
+            c["inf"] = 55.0 if est_urb else 10.0
+
 func rang_clan(nb_lock : int) -> String:
     if nb_lock >= 33: return "👑 SOUVERAIN DU CAILLOU (33/33 — VICTOIRE TOTALE)"
     elif nb_lock >= 20: return "🔥 CHEF DE PROVINCE (" + str(nb_lock) + "/33)"
