@@ -114,7 +114,7 @@ func creer_panneaux():
 
     carte_panel = ColorRect.new(); carte_panel.color = Color(0.04, 0.24, 0.36, 0.95); carte_panel.rect_position = Vector2(160, 120); carte_panel.rect_size = Vector2(700, 440); carte_panel.visible = false
     var f_m = File.new()
-    if f_m.open("res://nc_carte_rapide.json", File.READ) == OK:
+    if false and f_m.open("res://nc_carte_rapide.json", File.READ) == OK:
         var jm = JSON.parse(f_m.get_as_text())
         f_m.close()
         if jm.error == OK and typeof(jm.result) == TYPE_DICTIONARY:
