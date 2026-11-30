@@ -104,7 +104,7 @@ func ajouter_ile(pts : PoolVector2Array):
         cur_m_c.append(col_m); cur_m_c.append(col_m); cur_m_c.append(col_m)
 
 func ajouter_ville(nom : String, pos : Vector2):
-    var l = Label.new(); l.text = nom; l.rect_position = pos; l.add_color_override("font_color", Color(1, 0.92, 0.5)); carte_panel.add_child(l)
+    var l = Label.new(); l.text = nom; l.mouse_filter = 2; l.rect_position = pos; l.add_color_override("font_color", Color(1, 0.92, 0.5)); carte_panel.add_child(l)
 
 func creer_panneaux():
     lunette_panel = ColorRect.new(); lunette_panel.color = Color(0.0, 0.05, 0.02, 0.18); lunette_panel.rect_position = Vector2(180, 140); lunette_panel.rect_size = Vector2(920, 480); lunette_panel.visible = false; lunette_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -118,7 +118,7 @@ func creer_panneaux():
     txt.text = "⚙️ COMMANDES OFFICIELLES — GTK-NC (NOUVELLE-CALÉDONIE)\n\n🏃 [ZQSD] ou Flèches : Se déplacer / Conduire / Naviguer | ⚡ [Maj] : Sprint\n🪓 [Clic Gauche] (près d'un arbre) : Couper l'arbre (+5 bois, +12 XP)\n🔫 [Clic Gauche] (visée) ou [Espace] : Tirer | 🔄 [R] : Recharger / Revivre\n🔀 [Tab] : Changer d'arme (5 armes) | 💣 [X] : Poser une bombe (Onde de choc)\n🛖 [1 / 2 / 3] + [Clic Droit] : Construire (1: Palissade | 2: Cabane | 3: Tourelle)\n📦 [E] : Fouiller coffre / Magasin / Station / Dispensaire / Gendarmerie\n🗣️ [Y] : Parler au PNJ & Valider la mission (après action sur le terrain)\n🚙 [F] : Monter / Descendre véhicule ou bateau | ⛽ [T] : Plein & Réparation\n🤝 [G] : Recruter un cousin proche | 📱 [P] : Téléphone/Radio (Parachutage)\n🔥 [B] : Briquet (Feu de camp) | 🔦 [U] : Lampe torche | 🥫 [C] : Manger vivres\n🏠 [K] : Coffre QG | 🪜 [L] : Échelle toit | 🚪 [V] : Entrer | 🗺️ [M] : Carte NC | 🏴 [N] : Réseau Géopolitique (33 Communes)"
     aide_panel.add_child(txt); add_child(aide_panel)
 
-    carte_panel = ColorRect.new(); carte_panel.color = Color(0.04, 0.24, 0.36, 0.95); carte_panel.rect_position = Vector2(160, 120); carte_panel.rect_size = Vector2(700, 440); carte_panel.visible = false
+    carte_panel = ColorRect.new(); carte_panel.color = Color(0.04, 0.24, 0.36, 0.95); carte_panel.rect_position = Vector2(160, 120); carte_panel.rect_size = Vector2(700, 440); carte_panel.visible = false; carte_panel.rect_clip_content = true
     var f_m = File.new()
     if false and f_m.open("res://nc_carte_rapide.json", File.READ) == OK:
         var jm = JSON.parse(f_m.get_as_text())
@@ -143,6 +143,12 @@ func creer_panneaux():
     vue_carte_pro.est_grande_carte = true
     vue_carte_pro.rect_size = Vector2(700, 440)
     vue_carte_pro.charger_silhouette()
+    vue_carte_pro.rect_clip_content = true
+    var btn_m_zp := Button.new(); btn_m_zp.text = "🔍+ Zoom"; btn_m_zp.rect_position = Vector2(18, 396); btn_m_zp.rect_size = Vector2(110, 34); btn_m_zp.focus_mode = 0
+    btn_m_zp.connect("pressed", vue_carte_pro, "zoomer_carte", Array([1.35])); carte_panel.add_child(btn_m_zp); btn_m_zp.raise()
+    var btn_m_zm := Button.new(); btn_m_zm.text = "🔭- Dézoom"; btn_m_zm.rect_position = Vector2(136, 396); btn_m_zm.rect_size = Vector2(110, 34); btn_m_zm.focus_mode = 0
+    btn_m_zm.connect("pressed", vue_carte_pro, "zoomer_carte", Array([0.74])); carte_panel.add_child(btn_m_zm); btn_m_zm.raise()
+    var lbl_m_aide := Label.new(); lbl_m_aide.text = "Clic G: Déployer | Clic D + Glisser: Déplacer | Molette: Zoom"; lbl_m_aide.rect_position = Vector2(258, 404); carte_panel.add_child(lbl_m_aide)
     carte_panel.add_child(vue_carte_pro)
     ajouter_ville("📍 Îles Bélep", Vector2(75, 42)); ajouter_ville("📍 Koumac", Vector2(145, 88)); ajouter_ville("📍 [F2] Koné / Pouembout", Vector2(210, 160)); ajouter_ville("📍 Poindimié", Vector2(315, 155)); ajouter_ville("📍 [F3] Bourail", Vector2(295, 238)); ajouter_ville("📍 La Foa", Vector2(382, 272)); ajouter_ville("📍 Dumbéa / Païta", Vector2(432, 302)); ajouter_ville("📍 [F1] Nouméa (QG)", Vector2(455, 336)); ajouter_ville("📍 [F4] Île des Pins", Vector2(525, 396)); ajouter_ville("📍 Ouvéa", Vector2(448, 112)); ajouter_ville("📍 [F6] Lifou (Loyauté)", Vector2(505, 160)); ajouter_ville("📍 Maré", Vector2(582, 222))
     add_child(carte_panel)
@@ -153,6 +159,7 @@ func creer_panneaux():
 
 func _process(delta):
     if carte_panel != null and carte_panel.visible and vue_carte_pro != null: vue_carte_pro.update()
+    if minimap_pro != null: minimap_pro.update()
     if _t_msg > 0.0: _t_msg -= delta
 
 func flash_msg(txt : String, duree : float = 4.0):

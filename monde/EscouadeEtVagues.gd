@@ -80,7 +80,9 @@ func _combat_recrues_et_ennemis(m, j, delta):
                 for en in m.pop.ennemis:
                     if is_instance_valid(en) and en.position.distance_to(a.position) < 520.0:
                         a.set_meta("cd", 0.55); a.look_at(en.position)
-                        m.armes.creer_balle(a.position, (en.position - a.position).normalized(), 1.2, 35, Color(0.3, 1.0, 0.5), m, m.projectiles)
+                        var dir_a : Vector2 = (en.position - a.position).normalized()
+                        m.armes.creer_balle(a.position + dir_a * 28.0, dir_a, 1.4, 48, Color(0.25, 1.0, 0.45), m, m.projectiles)
+                        m.projectiles.back().set_meta("ami", true)
                         break
     for i in range(m.pop.ennemis.size() - 1, -1, -1):
         var en = m.pop.ennemis[i]

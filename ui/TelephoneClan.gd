@@ -22,6 +22,10 @@ func _ready():
     b_host.connect("pressed", self, "_on_host"); add_child(b_host)
     var b_join := Button.new(); b_join.text = "🔗 Rejoindre la partie"; b_join.rect_position = Vector2(356, 326); b_join.rect_size = Vector2(320, 42); b_join.focus_mode = 0
     b_join.connect("pressed", self, "_on_join"); add_child(b_join)
+    var b_4x4 := Button.new(); b_4x4.text = "🚙 Livraison 4x4 Blindé (3+ Communes | 1200 F)"; b_4x4.rect_position = Vector2(24, 376); b_4x4.rect_size = Vector2(320, 38); b_4x4.focus_mode = 0
+    b_4x4.connect("pressed", self, "_on_livrer_4x4"); add_child(b_4x4)
+    var b_hel := Button.new(); b_hel.text = "🚁 Hélico du Clan (8+ Communes | 2500 F)"; b_hel.rect_position = Vector2(356, 376); b_hel.rect_size = Vector2(320, 38); b_hel.focus_mode = 0
+    b_hel.connect("pressed", self, "_on_livrer_helico"); add_child(b_hel)
     _btn("❌ Fermer la Radio [P]", Vector2(24, 462), "_on_fermer")
 
 func _btn_gps(txt : String, pos : Vector2, cat : String):
@@ -101,3 +105,24 @@ func _on_mission():
     lbl_info.text = "📡 Nouvelle mission : " + m.monde.mission_titre
 
 func _on_fermer(): visible = false
+
+func _nb_lock(m) -> int:
+    var n := 0
+    if m.get("geo") != null:
+        for cm in m.geo.communes:
+            if cm["inf"] >= 85.0: n += 1
+    return n
+
+func _on_livrer_4x4():
+    var m = get_tree().get_root().get_node_or_null("Main")
+    if _nb_lock(m) < 3: lbl_info.text = "🔒 Verrouille 3 communes à 85%+ pour débloquer le 4x4 Blindé !"; return
+    if m.eco.argent < 1200: lbl_info.text = "❌ 1200 F requis !"; return
+    m.eco.argent -= 1200; m.veh.ajouter_veh("4x4 Blindé Clan", 6, 860.0, Color(0.18, 0.42, 0.28), 50, 26, m.joueur.position + Vector2(110, 0))
+    lbl_info.text = "🚙 4x4 Blindé livré juste devant toi !"
+
+func _on_livrer_helico():
+    var m = get_tree().get_root().get_node_or_null("Main")
+    if _nb_lock(m) < 8: lbl_info.text = "🔒 Verrouille 8 communes à 85%+ pour débloquer l'Hélicoptère !"; return
+    if m.eco.argent < 2500: lbl_info.text = "❌ 2500 F requis !"; return
+    m.eco.argent -= 2500; m.veh.ajouter_veh("Hélicoptère du Clan", 5, 3200.0, Color(0.22, 0.26, 0.34), 48, 18, m.joueur.position + Vector2(130, 0))
+    lbl_info.text = "🚁 Hélicoptère du Clan posé juste devant toi !"

@@ -1,5 +1,7 @@
 extends Node2D
 
+const DrapNC = preload("res://monde/DrapeauxNC.gd")
+
 var mode_build := 0
 var vertical := false
 var constructions := Array()
@@ -188,7 +190,8 @@ func _draw():
             draw_rect(Rect2(p - Vector2(44, 44), Vector2(12, 88)), Color(0.38, 0.22, 0.08))
             draw_rect(Rect2(p + Vector2(32, -44), Vector2(12, 88)), Color(0.38, 0.22, 0.08))
             draw_rect(Rect2(p + Vector2(-18, 34), Vector2(36, 10)), Color(0.25, 0.85, 0.45, 0.65))
-            draw_circle(p + Vector2(0, -52), 6.0, Color(0.20, 0.95, 0.45))
+            draw_line(p + Vector2(-42, -44), p + Vector2(-42, -78), Color.white, 2.5)
+            DrapNC.dessiner_drapeau_kanaky(self, p + Vector2(-40, -84), 44.0, 26.0)
         elif tp == 3:
             draw_circle(p, 24.0, Color(0.24, 0.28, 0.34)); draw_circle(p, 15.0, Color(0.38, 0.44, 0.52))
             var a_t : float = c_item.get("ang", 0.0); var dir := Vector2(cos(a_t), sin(a_t)); var perp := Vector2(-dir.y, dir.x) * 4.5

@@ -19,6 +19,7 @@ var balise_sol : Polygon2D
 var fleche_boussole : Polygon2D
 var eclaireur_pnj : Node2D
 var eclaireur_actif := false
+var sec_cible := Vector2.ZERO
 
 func gps_vers_jeu(lat : float, lon : float) -> Vector2:
     var lat0 := -22.3015; var lon0 := 166.4410; var echelle := 1650000.0
@@ -103,7 +104,7 @@ func generer_nouvelle_mission(pos_actuelle : Vector2 = Vector2.ZERO):
     mission_lieu_nom = lieu_trouve["nom"] if lieu_trouve.size() > 0 else sc["nom"]
     if balise_sol != null: balise_sol.position = mission_cible
     if p_main != null and p_main.get("pnj") != null: p_main.pnj.creer_pnj_mission(mission_cible, mission_pnj_nom)
-    mission_chrono = 0.0
+    mission_chrono = 30.0 if mission_type == "defense" else 0.0
     mission_titre = "Mission #" + str(mission_num) + " : " + mission_lieu_nom + " -> " + mission_pnj_nom
     if eclaireur_pnj != null:
         eclaireur_pnj.visible = eclaireur_actif

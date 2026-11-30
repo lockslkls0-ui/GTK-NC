@@ -28,13 +28,10 @@ func construire_tuiles():
     var nr : int = f.get_32(); var nb : int = f.get_32(); var nrv : int = f.get_32(); var _na : int = f.get_32()
     var sts_r := Dictionary(); var sts_b := Dictionary(); var centres := Dictionary()
     var PAS := 95000.0
-    var est_mob : bool = (OS.get_name() == "Android" or OS.get_name() == "iOS")
-    var ref_mob := Vector2(1285000.0, -1145000.0)
     var c_rt := Color(0.18, 0.19, 0.22); var c_pi := Color(0.68, 0.44, 0.24); var c_riv := Color(0.14, 0.56, 0.88); var c_bl := Color(0.95, 0.95, 0.92, 0.88)
     for ir in range(nr):
         var pa := Vector2(f.get_float(), f.get_float()); var pb := Vector2(f.get_float(), f.get_float()); var lg : float = f.get_float()
         if lg <= 35.0 and ir % 2 != 0: continue
-        if est_mob and pa.distance_to(ref_mob) > 320000.0: continue
         var k := str(int(floor(pa.x / PAS))) + "_" + str(int(floor(pa.y / PAS)))
         if not sts_r.has(k):
             var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); sts_r[k] = st
@@ -51,7 +48,6 @@ func construire_tuiles():
     var cols_t := Array(); cols_t.append(Color(0.82, 0.54, 0.40)); cols_t.append(Color(0.72, 0.76, 0.80)); cols_t.append(Color(0.32, 0.54, 0.74)); cols_t.append(Color(0.76, 0.36, 0.28))
     for ib in range(nb):
         var cb := Vector2(f.get_float(), f.get_float()); var dm := Vector2(f.get_float(), f.get_float())
-        if est_mob and cb.distance_to(ref_mob) > 320000.0: continue
         var k2 := str(int(floor(cb.x / PAS))) + "_" + str(int(floor(cb.y / PAS)))
         if not sts_b.has(k2):
             var stb := SurfaceTool.new(); stb.begin(Mesh.PRIMITIVE_TRIANGLES); sts_b[k2] = stb

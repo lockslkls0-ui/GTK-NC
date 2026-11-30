@@ -8,7 +8,7 @@ var _t_sync := 0.0
 func _ready():
     z_index = 12
     get_tree().connect("network_peer_connected", self, "_on_peer_ok")
-    get_tree().connect("network_peer_disconnected", self, "_on_peer_off")
+    get_tree().connect("network_peer_disconnected", self, "_on_peer_off"); _ready_lan()
 
 func heberger(pseudo : String) -> String:
     mon_pseudo = pseudo if pseudo != "" else "Chef de Clan"
@@ -62,3 +62,27 @@ func _draw():
         draw_circle(p, 18.0, Color(0.18, 0.78, 0.96, 0.85))
         draw_circle(p, 10.0, Color(0.30, 0.17, 0.10))
         if pol != null: draw_string(pol, p + Vector2(-38, -26), str(pairs[id]["nom"]), Color(0.4, 0.95, 1.0))
+
+var udp_scan := PacketPeerUDP.new()
+var _t_bcast := 0.0
+
+func _ready_lan():
+    udp_scan.listen(8911)
+
+func _physics_process(delta):
+    if get_tree().network_peer != null and get_tree().is_network_server():
+        _t_bcast += delta
+        if _t_bcast >= 1.5:
+            _t_bcast = 0.0
+            udp_scan.set_broadcast_enabled(true)
+            udp_scan.set_dest_address("255.255.255.255", 8911)
+            udp_scan.put_packet(("GTKNC_HOST:" + mon_pseudo).to_utf8())
+    elif udp_scan.is_listening() and udp_scan.get_available_packet_count() > 0:
+        var msg := udp_scan.get_packet().get_string_from_utf8()
+        if msg.begins_with("GTKNC_HOST:"):
+            var ip_h := udp_scan.get_packet_ip()
+            var m = get_parent()
+            if m != null and m.get("hud") != null and m.hud.get("tel_panel") != null:
+                if m.hud.tel_panel.champ_ip.text == "":
+                    m.hud.tel_panel.champ_ip.text = ip_h
+                    m.hud.tel_panel.lbl_info.text = "📡 Partie LAN détectée (" + msg.substr(11) + " -> " + ip_h + ") ! Clique Rejoindre"

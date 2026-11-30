@@ -1,8 +1,13 @@
 extends Node2D
 const GeoScript = preload("res://monde/GeopolitiqueNC.gd")
+const EventsScript = preload("res://monde/EvenementsEtAvantPostes.gd")
 var geo = null
 
 const AccueilScript = preload("res://ui/MenuAccueil.gd")
+const PauseScript = preload("res://ui/MenuPause.gd")
+const JournalScript = preload("res://ui/JournalMissions.gd")
+var journal_missions = null
+var menu_pause = null
 const TactileScript = preload("res://ui/ControlesTactiles.gd")
 const BrumeScript = preload("res://monde/BrouillardDecouverte.gd")
 const MeteoScript = preload("res://monde/MeteoAmbianceNC.gd"); const AmbSonScript = preload("res://monde/AmbianceSonoreNC.gd")
@@ -95,11 +100,13 @@ func _ready():
 	lumieres = LumieresScript.new(); add_child(lumieres); add_child(MeteoScript.new())
 	hud = HudScript.new(); var br := BrumeScript.new(); br.name = "BrouillardDecouverte"; add_child(br)
 	geo = GeoScript.new(); geo.name = "GeopolitiqueNC"; add_child(geo)
+	var ev_node := EventsScript.new(); ev_node.name = "EvenementsNC"; add_child(ev_node)
 	add_child(hud)
 	add_child(TactileScript.new())
 	if hud.get("save_panel") != null: hud.save_panel.main_ref = self
 	if hud.get("respawn_panel") != null: hud.respawn_panel.main_ref = self
-	hud.btn_aide.connect("pressed", self, "_toggle_aide")
+	hud.btn_aide.text = "⏸️ Pause [Échap]"
+	hud.btn_aide.connect("pressed", menu_pause, "basculer")
 	hud.btn_carte.connect("pressed", self, "_toggle_carte")
 	hud.btn_zoom_in.connect("pressed", self, "_zoom_plus")
 	hud.btn_zoom_out.connect("pressed", self, "_zoom_moins")
@@ -107,6 +114,8 @@ func _ready():
 	pnj.creer_pnj_mission(monde.mission_cible, monde.mission_pnj_nom)
 	pnj.spawner_civils_a_secourir(monde.mission_cible, 3)
 	hud.flash_msg("🌴 " + monde.mission_titre)
+	journal_missions = JournalScript.new(); journal_missions.main_ref = self; add_child(journal_missions)
+	menu_pause = PauseScript.new(); menu_pause.main_ref = self; add_child(menu_pause)
 	menu_accueil = AccueilScript.new(); menu_accueil.main_ref = self; add_child(menu_accueil); menu_accueil.actualiser()
 	get_tree().paused = true
 
@@ -271,8 +280,8 @@ func gerer_combat(delta):
 				joueur.pv = max(0.0, joueur.pv - deg)
 		for j in range(pop.ennemis.size() - 1, -1, -1):
 			var en = pop.ennemis[j]
-			if p.position.distance_to(en.position) < 42.0:
-				var hp = en.get_meta("hp") - p.get_meta("degats"); en.set_meta("hp", hp); hit = true
+			if not p.has_meta("ennemi") and p.position.distance_to(en.position) < 54.0:
+				var hp = en.get_meta("hp") - p.get_meta("degats"); en.set_meta("hp", hp); hit = true; en.modulate = Color(2.5, 0.4, 0.4)
 				if hp <= 0:
 					en.queue_free()
 					pop.ennemis.remove(j)
@@ -315,9 +324,17 @@ func pres_dun_batiment() -> bool:
 					if ab.size() >= 1 and ab.pop_front().distance_to(joueur.position) < 260.0: return true
 	return false
 
+func _un_menu_ouvert() -> bool:
+	if hud == null: return false
+	if hud.carte_panel.visible or hud.aide_panel.visible or hud.tel_panel.visible or hud.save_panel.visible or hud.respawn_panel.visible or hud.ens_panel.visible: return true
+	if journal_missions != null and journal_missions.panel.visible: return true
+	if menu_pause != null and menu_pause.panel.visible: return true
+	if geo != null and geo.panneau != null and geo.panneau.visible: return true
+	return false
+
 func _input(event):
 	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == BUTTON_LEFT and not hud.carte_panel.visible and not hud.aide_panel.visible:
+		if event.button_index == BUTTON_LEFT and not _un_menu_ouvert():
 			var coupe = carte.recolter_arbre_proche(joueur.position, 115.0) if (not joueur.en_vehicule and arme_ou_hache_proche()) else 0
 			if coupe > 0:
 				bois += coupe; gagner_xp(12.0, "Récolte de bois"); audio.p_ok.play()
@@ -343,7 +360,7 @@ func _input(event):
 		elif event.button_index == BUTTON_WHEEL_DOWN: _zoom_moins()
 	elif event is InputEventKey and event.pressed:
 		match event.scancode:
-			KEY_ESCAPE: _toggle_aide()
+			KEY_ESCAPE: menu_pause.basculer()
 			KEY_TAB:
 				hud.flash_msg(armes.changer_arme())
 				joueur.maj_visuel_arme(armes.arme_idx)
@@ -379,7 +396,7 @@ func _input(event):
 						if apo.size() < 3: continue
 						var pp : Vector2 = apo.pop_front()
 						if pp.distance_to(joueur.position) < 460.0:
-							var cat : String = apo.pop_front(); var nom_p : String = apo.pop_front(); fait_e = true; monde.mission_action_faite = true; gagner_xp(40.0, nom_p); if geo != null: geo.ajouter_influence(joueur.position, 4.0, nom_p)
+							var cat : String = apo.pop_front(); var nom_p : String = apo.pop_front(); if hud.get("ens_panel") != null: hud.ens_panel.ouvrir(self, cat, nom_p); fait_e = true; monde.mission_action_faite = true; gagner_xp(40.0, nom_p); if geo != null: geo.ajouter_influence(joueur.position, 4.0, nom_p)
 							if cat == "station":
 								bidons += 1
 								if joueur.en_vehicule and joueur.vehicule_ref != null:
@@ -400,9 +417,11 @@ func _input(event):
 					hud.flash_msg("🏪 Ravitaillement récupéré à " + monde.mission_lieu_nom + " ! Parle à " + monde.mission_pnj_nom + " [Y] !")
 				if not fait_e: hud.flash_msg("ℹ️ Approche-toi d'un coffre, magasin, station, dispensaire ou gendarmerie [E].")
 			KEY_Y:
+				var anc_titre : String = monde.mission_titre; var anc_lieu : String = monde.mission_lieu_nom; var anc_num : int = monde.mission_num
 				var gain_m = monde.valider_dialogue_pnj(joueur.position, hud)
 				if gain_m > 0:
-					bois += gain_m; metal += gain_m / 2; vivres += 2; eco.argent += 2000; var nouv_a : String = armes.debloquer_prochaine_arme(); gagner_xp(140.0 + monde.mission_num * 30.0, "Mission + Arme : " + nouv_a)
+					bois += gain_m; metal += gain_m / 2; vivres += 2; eco.argent += 2000; if journal_missions != null: journal_missions.enregistrer_accomplie(anc_num, anc_titre, anc_lieu, gain_m)
+					var nouv_a : String = armes.debloquer_prochaine_arme(); gagner_xp(140.0 + monde.mission_num * 30.0, "Mission + Arme : " + nouv_a)
 					pnj.creer_pnj_mission(monde.mission_cible, monde.mission_pnj_nom); pnj.spawner_civils_a_secourir(monde.mission_cible, 3); audio.p_ok.play()
 			999991:
 				if bois >= 3:
@@ -434,6 +453,23 @@ func _input(event):
 					if not a.get_meta("recrute") and joueur.position.distance_to(a.position) < 380.0:
 						a.set_meta("recrute", true); if a.has_meta("cible_feu"): a.remove_meta("cible_feu"); audio.p_ok.play(); gagner_xp(30.0, "Cousin recruté"); if geo != null: geo.ajouter_influence(joueur.position, 2.0, "Ralliement")
 						hud.flash_msg("🤝 Cousin / Allié recruté dans ton équipe !"); break
+			KEY_O:
+				var trouve_o := false
+				var fp_o = File.new()
+				if fp_o.open("res://pois_nc.json", File.READ) == OK:
+					var jp_o = JSON.parse(fp_o.get_as_text()); fp_o.close()
+					if jp_o.error == OK and typeof(jp_o.result) == TYPE_DICTIONARY:
+						var best_d_o := 520.0; var best_cat_o := ""; var best_nom_o := ""
+						for p in jp_o.result.get("pois", Array()):
+							var pp := Vector2(float(p["x"]), float(p["y"]))
+							var d_o : float = pp.distance_to(joueur.position)
+							if d_o < best_d_o:
+								best_d_o = d_o; best_cat_o = str(p["cat"]).to_lower(); best_nom_o = str(p["nom"]); trouve_o = true
+						if trouve_o and hud.get("ens_panel") != null:
+							hud.ens_panel.ouvrir(self, best_cat_o, best_nom_o)
+				if not trouve_o: hud.flash_msg("ℹ️ Approche-toi d'un magasin, station, dispensaire ou gendarmerie (< 30m) puis appuie sur [O].")
+			KEY_J:
+				if journal_missions != null: journal_missions.basculer()
 			KEY_N:
 				if geo != null: geo.basculer_panneau()
 			KEY_P:
