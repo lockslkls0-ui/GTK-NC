@@ -34,13 +34,20 @@ func _process(delta):
         for _i in range(nb_en): m.pop.spawn_ennemi(pj, m.vague)
         m.hud.msg_label.text = "⚠️ Patrouille hostile (" + str(nb_en) + ") repérée dans le secteur !"
     var pl_lib : int = int(j.vehicule_ref.get_meta("places")) - 1 if (j.en_vehicule and j.vehicule_ref != null and j.vehicule_ref.has_meta("places")) else 0
-    var idx_c := 0
+    var idx_c := 0; var idx_benne := 0
+    var est_pickup : bool = (j.en_vehicule and j.vehicule_ref != null and j.vehicule_ref.has_meta("nom") and ("4x4" in str(j.vehicule_ref.get_meta("nom")) or "Pick-up" in str(j.vehicule_ref.get_meta("nom")) or "Bateau" in str(j.vehicule_ref.get_meta("nom"))))
+    var offsets_benne := [Vector2(-15, -8), Vector2(-15, 8), Vector2(-28, -8), Vector2(-28, 8)]
     for a in m.pop.allies:
         if not is_instance_valid(a) or not a.get_meta("recrute"): continue
         if a.has_meta("cible_feu"): a.remove_meta("cible_feu")
         var id_a : int = a.get_instance_id()
         if j.en_vehicule and j.vehicule_ref != null:
-            if pl_lib > 0:
+            if est_pickup and idx_benne < 4:
+                a.visible = true; a.z_index = 12
+                var rot_v : float = j.vehicule_ref.rotation
+                a.position = pj + offsets_benne[idx_benne].rotated(rot_v)
+                a.rotation = rot_v; idx_benne += 1
+            elif pl_lib > 0:
                 pl_lib -= 1; a.visible = false; a.position = pj
             else:
                 a.visible = true
@@ -91,8 +98,8 @@ func _combat_recrues_et_ennemis(m, j, delta):
             a.set_meta("cd", cd_r)
             if cd_r <= 0.0:
                 for en in m.pop.ennemis:
-                    if is_instance_valid(en) and en.position.distance_to(a.position) < 520.0:
-                        a.set_meta("cd", 0.55); a.look_at(en.position)
+                    if is_instance_valid(en) and en.position.distance_to(a.position) < (650.0 if j.en_vehicule else 540.0):
+                        a.set_meta("cd", 0.45 if j.en_vehicule else 0.55); a.look_at(en.position)
                         var dir_a : Vector2 = (en.position - a.position).normalized()
                         m.armes.creer_balle(a.position + dir_a * 28.0, dir_a, 1.5, 60, Color(0.25, 1.0, 0.45), m, m.projectiles)
                         m.projectiles.back().set_meta("ami", true)
