@@ -21,9 +21,11 @@ pointing/emulate_touch_from_mouse=true
 
 limits/multithreaded_server/rid_pool_prealloc=65536
 limits/message_queue/max_size_kb=8192
-dynamic_memory/max_size_mb=256
+dynamic_memory/max_size_mb=512
 
 [rendering]
 
 quality/driver/driver_name="GLES2"
+vram_compression/import_etc=true
+vram_compression/import_etc2=false
 environment/default_clear_color=Color( 0.06, 0.48, 0.62, 1 )

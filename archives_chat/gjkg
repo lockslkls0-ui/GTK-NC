@@ -1,0 +1,191 @@
+cp -f ~/Caillou_Survival/SAVE_CARTE_PARFAITE_SCELLEE/terrain_scelle_rapide_MASTER.json ~/Caillou_Survival/terrain_scelle_rapide.json
+cat ~/Caillou_Survival/backup_scripts/CarteNC_complet_backup.gd
+extends Node2D
+
+var points_routes := []
+var points_cotes := []
+var lieux_nommes := []
+var nb_batiments := 0
+var centres_batiments := []
+
+var paquets_sommets := []
+var paquets_couleurs := []
+var lignes_routes := []
+var rects_collision_batiments := []
+var polygones_forets := []
+var corps_collisions_actifs := []
+var dernier_pos_col := Vector2(999999, 999999)
+var police_carte : Font
+
+func construire_carte(chemin_json : String):
+    var lat0 := -22.3015
+    var lon0 := 166.4410
+    var echelle := 1650000.0
+    var col_terre := Color(0.22, 0.42, 0.20)
+    police_carte = Control.new().get_font("font")
+
+    var f_nc = File.new()
+    if f_nc.open("res://nc_territoire.json", File.READ) == OK:
+        var j_nc = JSON.parse(f_nc.get_as_text())
+        f_nc.close()
+        if j_nc.error == OK and typeof(j_nc.result) == TYPE_DICTIONARY:
+            var idx_t := 0
+            var cur_s := PoolVector2Array()
+            var cur_c := PoolColorArray()
+            for poly_pts in j_nc.result.get("polygones", []):
+                if poly_pts.size() >= 3:
+                    var a_pts := Array(poly_pts)
+                    var d0 = a_pts.pop_front()
+                    var d1 = a_pts.pop_front()
+                    var d2 = a_pts.pop_front()
+                    var p0 = Vector2((float(d0["lon"]) - lon0) * echelle * cos(deg2rad(lat0)), -(float(d0["lat"]) - lat0) * echelle)
+                    var p1 = Vector2((float(d1["lon"]) - lon0) * echelle * cos(deg2rad(lat0)), -(float(d1["lat"]) - lat0) * echelle)
+                    var p2 = Vector2((float(d2["lon"]) - lon0) * echelle * cos(deg2rad(lat0)), -(float(d2["lat"]) - lat0) * echelle)
+                    if abs((p1 - p0).cross(p2 - p0)) > 12.0:
+                        cur_s.append(p0); cur_s.append(p1); cur_s.append(p2)
+                        cur_c.append(col_terre); cur_c.append(col_terre); cur_c.append(col_terre)
+                        if idx_t % 4 == 0:
+                            points_cotes.append(p0)
+                        idx_t += 1
+                        if cur_s.size() >= 6000:
+                            paquets_sommets.append(cur_s)
+                            paquets_couleurs.append(cur_c)
+                            cur_s = PoolVector2Array()
+                            cur_c = PoolColorArray()
+            if cur_s.size() >= 3:
+                paquets_sommets.append(cur_s)
+                paquets_couleurs.append(cur_c)
+
+    charger_couche_osm(chemin_json, lat0, lon0, echelle)
+    for fichier_extra in ["res://nc_routes.json"]:
+        charger_couche_osm(fichier_extra, lat0, lon0, echelle)
+
+    var f_topo = File.new()
+    if f_topo.open("res://nc_toponymes.json", File.READ) == OK:
+        var j_topo = JSON.parse(f_topo.get_as_text())
+        f_topo.close()
+        if j_topo.error == OK and typeof(j_topo.result) == TYPE_DICTIONARY:
+            for t in j_topo.result.get("toponymes", []):
+                var pos_t = Vector2((float(t["lon"]) - lon0) * echelle * cos(deg2rad(lat0)), -(float(t["lat"]) - lat0) * echelle)
+                var cat = str(t.get("cat", "lieu"))
+                lieux_nommes.append({"nom": t["nom"], "cat": cat, "pos": pos_t, "lat": float(t["lat"]), "lon": float(t["lon"])})
+                if cat == "commune":
+                    var lbl_t = Label.new()
+                    lbl_t.text = "📍 " + str(t["nom"]).to_upper()
+                    lbl_t.rect_position = pos_t
+                    lbl_t.add_color_override("font_color", Color(1.0, 0.90, 0.25))
+                    add_child(lbl_t)
+
+    var img_p = Image.new()
+    if img_p.load("res://assets/palmier.png") == OK:
+        var tp = ImageTexture.new()
+        tp.create_from_image(img_p)
+        for _p in range(120):
+            var sp_p = Sprite.new(); sp_p.texture = tp; sp_p.z_index = 5
+            sp_p.position = Vector2(rand_range(-1200, 4200), rand_range(-7500, 1400))
+            add_child(sp_p)
+    update()
+
+func charger_couche_osm(chemin : String, lat0 : float, lon0 : float, echelle : float):
+    var f = File.new()
+    if f.open(chemin, File.READ) != OK:
+        return
+    var json = JSON.parse(f.get_as_text())
+    f.close()
+    if json.error != OK or typeof(json.result) != TYPE_DICTIONARY:
+        return
+
+    var elements = json.result.get("elements", [])
+    var noms_vus := {}
+    for el in elements:
+        var tags = el.get("tags", {})
+        var geom = el.get("geometry", [])
+        if geom.size() < 2: continue
+        var pts := []
+        var min_v := Vector2(1e12, 1e12)
+        var max_v := Vector2(-1e12, -1e12)
+        for p in geom:
+            var v_pt = Vector2((float(p["lon"]) - lon0) * echelle * cos(deg2rad(lat0)), -(float(p["lat"]) - lat0) * echelle)
+            pts.append(v_pt)
+            if v_pt.x < min_v.x: min_v.x = v_pt.x
+            if v_pt.y < min_v.y: min_v.y = v_pt.y
+            if v_pt.x > max_v.x: max_v.x = v_pt.x
+            if v_pt.y > max_v.y: max_v.y = v_pt.y
+        var premier_pt = pts.front()
+
+        if tags.has("highway"):
+            points_routes.append(premier_pt)
+            var larg = 70.0 if tags["highway"] in ["trunk", "primary", "secondary", "tertiary"] else 42.0
+            lignes_routes.append({"pts": pts, "larg": larg})
+            if tags.has("name") and not noms_vus.has(tags["name"]) and noms_vus.size() < 60:
+                noms_vus[tags["name"]] = true
+                lieux_nommes.append({"nom": tags["name"], "cat": "rue", "pos": premier_pt})
+        elif tags.has("building") and pts.size() >= 3:
+            nb_batiments += 1
+            centres_batiments.append(premier_pt)
+            var taille_b = (max_v - min_v) * 0.45
+            if taille_b.x > 6.0 and taille_b.y > 6.0 and taille_b.x < 1200.0 and taille_b.y < 1200.0:
+                rects_collision_batiments.append({"centre": (min_v + max_v) * 0.5, "demi": taille_b})
+        elif (tags.get("landuse") == "forest" or tags.get("natural") in ["wood", "scrub"]) and pts.size() >= 3:
+            polygones_forets.append(pts)
+
+func _process(_delta):
+    var j = get_parent().get_node_or_null("Joueur")
+    if j == null:
+        return
+    if j.position.distance_to(dernier_pos_col) > 600.0:
+        dernier_pos_col = j.position
+        for c in corps_collisions_actifs:
+            if is_instance_valid(c): c.queue_free()
+        corps_collisions_actifs.clear()
+        for rb in rects_collision_batiments:
+            if rb["centre"].distance_to(j.position) < 2200.0:
+                var sb = StaticBody2D.new()
+                sb.position = rb["centre"]
+                var cs = CollisionShape2D.new()
+                var sh = RectangleShape2D.new()
+                sh.extents = rb["demi"]
+                cs.shape = sh
+                sb.add_child(cs)
+                add_child(sb)
+                corps_collisions_actifs.append(sb)
+        update()
+
+func _draw():
+    for i in range(paquets_sommets.size()):
+        draw_primitive(paquets_sommets[i], paquets_couleurs[i], PoolVector2Array())
+    var centre_vue := dernier_pos_col if dernier_pos_col.x < 900000.0 else Vector2.ZERO
+    var col_foret := Color(0.11, 0.28, 0.12, 0.85)
+    var cols_tri := PoolColorArray([col_foret, col_foret, col_foret])
+    for f_poly in polygones_forets:
+        if f_poly.front().distance_to(centre_vue) > 18000.0:
+            continue
+        var hull = Geometry.convex_hull_2d(PoolVector2Array(f_poly))
+        if hull.size() >= 4:
+            hull.resize(hull.size() - 1)
+            var arr := Array(hull)
+            var p0 = arr.pop_front()
+            var prev = arr.pop_front()
+            for nxt in arr:
+                if abs((prev - p0).cross(nxt - p0)) > 15.0:
+                    draw_primitive(PoolVector2Array([p0, prev, nxt]), cols_tri, PoolVector2Array())
+                prev = nxt
+    var col_route := Color(0.20, 0.21, 0.24)
+    for r in lignes_routes:
+        var p_arr = r["pts"]
+        if p_arr.front().distance_to(centre_vue) > 12000.0:
+            continue
+        for i in range(p_arr.size() - 1):
+            draw_line(p_arr[i], p_arr[i + 1], col_route, r["larg"])
+    var col_bat := Color(0.84, 0.56, 0.42)
+    for rb in rects_collision_batiments:
+        if rb["centre"].distance_to(centre_vue) < 4500.0:
+            var d = rb["demi"] * 1.1
+            draw_rect(Rect2(rb["centre"] - d, d * 2.0), col_bat)
+    if police_carte != null:
+        for l in lieux_nommes:
+            if l["pos"].distance_to(centre_vue) < 4200.0 and l.get("cat", "") != "commune":
+                draw_string(police_carte, l["pos"], str(l["nom"]), Color(0.95, 0.95, 0.85))
+✔ COMMANDE VALIDÉE
+lockss -]o)|-|(o[- ---> 
+

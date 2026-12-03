@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>html,body{margin:0;height:100%;background:#0a141e;color:#fff;font-family:sans-serif;touch-action:none;overflow:hidden}
+#log{padding:15px;font-size:18px}button{font-size:24px;padding:25px 40px;margin:20px;background:#1e8e3e;color:#fff;border:none;border-radius:12px}</style></head>
+<body><div id="log">Touchez l'écran ou le bouton vert...</div><button id="b">TEST BOUTON TACTILE</button>
+<script>
+var l=document.getElementById('log');
+function rep(t,x,y){l.innerHTML='OK : '+t+' | X='+Math.round(x)+' Y='+Math.round(y)+' | Écran='+window.innerWidth+'x'+window.innerHeight;}
+document.getElementById('b').addEventListener('touchstart',function(e){e.preventDefault();rep('BOUTON TOUCHE',e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+document.addEventListener('touchmove',function(e){e.preventDefault();rep('GLISSEMENT',e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+</script></body></html>

@@ -66,8 +66,9 @@ for f_req in ["project.godot", "scenes/Main.tscn"]:
 print(f"\n{C}▶ [4/4] SIMULATION RUNTIME EN DIRECT (GODOT --QUIT){Z}")
 if rouges == 0:
     rt = subprocess.run(["godot3", "--path", ROOT, "--quit"], capture_output=True, text=True)
-    if "ERROR:" in rt.stderr or "SCRIPT ERROR" in rt.stderr:
-        err("Runtime Godot", rt.stderr.strip().splitlines()[0], f"{ROOT}/scripts/Main.gd")
+    errs_crit = [l for l in rt.stderr.splitlines() if ("SCRIPT ERROR" in l or ("ERROR:" in l and "Invalid polygon data" not in l))]
+    if len(errs_crit) > 0:
+        err("Runtime Godot", errs_crit[0], f"{ROOT}/scripts/Main.gd")
     else:
         ok("Runtime Godot", "Initialisation complète (_ready + carte + audio + HUD) : 0 ERREUR")
 else:

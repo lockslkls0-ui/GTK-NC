@@ -1,0 +1,74 @@
+================================================================================
+   PROJET : FORCE DISTRICT — FICHIER MAÎTRE UNIQUE (TOUT-EN-UN)
+================================================================================
+[COPIE-COLLE CE FICHIER DANS TON IA POUR REPRENDRE EXACTEMENT OÙ ON EN EST]
+
+1. IDENTITÉ & VISION DE LA MARQUE
+- Marque : FORCE DISTRICT | Slogan : "FORCE DISTRICT – BUILT BY DISCIPLINE"
+- Univers : Sport, Boxe, Fitness & Streetwear Premium
+- Charte : Noir (#0B0B0B), Or (#D4AF37), Blanc cassé (#F5F5F5), Gris (#2A2A2A)
+- Logo validé : Monogramme "FD" avec couronne
+- Objectif : Marque internationale rentable, autonome et revendable à terme.
+
+2. DOUBLE OFFRE PRODUITS & TARIFS PUBLICS
+A. VÊTEMENTS (Printful POD - Zéro stock - Ventes en €) :
+   - T-shirt FD Essential : 39 € (Marge ~61 %) | T-shirt FD Training : 45 € (Marge ~60 %)
+   - Short FD Performance : 45 € (Marge ~58 %) | Legging FD Training : 49 € (Marge ~57 %)
+   - Jogging FD District : 69 € (Marge ~56 %) | Hoodie FD Premium brodé Or : 89 € (Marge ~56 %)
+B. ACCESSOIRES BOXE & PERFORMANCE (Alibaba Micro-stock - Ventes en F CFP / €) :
+   - Corde Speed : 2 990 F CFP | Bandes boxe 4,5m : 2 490 F CFP | Élastiques : 3 990 F CFP
+   - Sac de sport FD : 4 490 F CFP | Pack Starter Complet : 9 990 F CFP
+
+3. STRATÉGIE FINANCIÈRE, JURIDIQUE & FISCALE
+- Règle immédiate : 0 € dépensé tant que les tests et la validation ne sont pas faits.
+- Budget prévu après validation : 7 500 € | Partage bénéfices : 60 % réinvestissement / 25 % salaire / 15 % réserve.
+- Phase 1 (Base NC) : Statut Patenté (RIDET), ventes inter € (TVA OSS/IOSS) + ventes locales XPF (PayZen/PayPal/Virement).
+- Phase 2 (Dubaï conditionnel) : Déménagement réel (183j/an) + société FZ-LLC uniquement dès CA = 5k-10k €/mois stables.
+
+4. CE QUI EST DÉJÀ FAIT (ÉTAT D'AVANCEMENT RÉEL ✅)
+[x] Architecture complète du projet validée.
+[x] Logo officiel validé : Monogramme "FD" avec couronne.
+[x] Recherche d'antériorité sur data.inpi.fr : Voie libre (0 marque ou entreprise identique).
+[x] Compte utilisateur créé sur inpi.fr (en attente du mail d'activation).
+[x] Compte Printful configuré de mon côté.
+
+5. CE QU'IL RESTE À FAIRE (PLAN D'ACTION PAR ÉTAPES 🎯)
+- ÉTAPE A (Gratuite - Maintenant) :
+  [ ] Créer l'e-mail officiel : forcedistrict.official@gmail.com
+  [ ] Verrouiller @forcedistrict sur Instagram, TikTok et Facebook
+  [ ] Envoyer le message de devis à 10 fournisseurs Alibaba (Verified + Trade Assurance)
+- ÉTAPE B (Administratif) :
+  [ ] Activer le compte inpi.fr dès réception du mail et déposer la marque (Classes 18, 25, 28, 35 + extension NC)
+  [ ] Immatriculation NC (Patenté / RIDET via guichet-entreprises.nc)
+- ÉTAPE C (Terrain & Tests) :
+  [ ] Commander/tester physiquement les échantillons Printful et Alibaba + Calculer coûts rendus (Douanes/TGC NC)
+  [ ] Réaliser le shooting photo/vidéo réel à Nouméa avec athlètes locaux
+- ÉTAPE D (Lancement Boutique) :
+  [ ] Réserver forcedistrict.com (OVHcloud) + Créer boutique Shopify (Noir & Or, €/XPF, PayZen/PayPal) + Lancer pubs
+
+6. MESSAGE ALIBABA PRÊT À COPIER-COLLER
+Subject: OEM Custom Inquiry - Premium Boxing & Fitness Brand (FORCE DISTRICT)
+Hello, We are launching a premium boxing & fitness brand (FORCE DISTRICT) and need unit prices (EXW & DDP/CIF to Noumea, New Caledonia), low MOQ, and sample kit cost with Gold "FD" crowned logo & black/gold packaging for: 1. Speed Jump Rope, 2. Boxing Hand Wraps (4.5m), 3. Resistance Bands Set, 4. Sport Gym Bag. Best regards, Founder - FORCE DISTRICT.
+
+7. RÈGLE DE TRAVAIL AVEC L'IA
+À chaque avancée validée ensemble, donne une commande Linux courte qui met à jour ~/Bureau/FORCE_DISTRICT_TOUT_EN_UN.txt et lance la sauvegarde.
+
+8. JOURNAL CHRONOLOGIQUE
+====================================================================
+JOURNAL DE SUIVI DES CHANGEMENTS — FORCE DISTRICT
+====================================================================
+[2026-11-22 09:33] INITIALISATION COMPLÈTE : Génération de tous les dossiers et étapes détaillées.
+[2026-11-22 09:45] MISE À JOUR V2 : Correction prix Sac (4 490 F) et Pack Starter (9 990 F), ajout RIDET en S2, ajustement délais fret NC et remplacement Stripe par PayZen/PayPal.
+[2026-11-22 10:25] MISE À JOUR AUTO : Compte INPI créé (en attente validation), règle domiciliation intégrée, fichier Étape 1 mis à jour.
+[2026-11-22 10:33] stuccture daction
+[2026-11-22 10:39] FUSION V3 : Intégration de la stratégie internationale (Vêtements Printful/Gelato en €, budget 7 500 €, logo FD couronne, classe 35 INPI, règle 60/25/15 et délocalisation conditionnelle Dubaï).
+[2026-11-22 10:41] SOURCING VÊTEMENTS : Validation de PRINTFUL comme partenaire principal pour les échantillons brodés (Logo FD couronné Or).
+[2026-11-22 10:42] Sauvegarde manuelle effectuée via le bouton Bureau.
+[2026-11-22 10:50] INPI DISPONIBILITÉ : Recherche sur data.inpi.fr effectuée -> Aucune marque ni entreprise FORCE DISTRICT existante (voie libre pour dépôt).
+[2026-11-22 11:01] BILAN GLOBAL : Projet structuré à 100 %. Étape 1 (INPI dispo OK, attente mail compte) et Étape 2 (Printful lancé) en cours. Prochaines priorités : domaines .com/réseaux, dépôt INPI final, RIDET NC et devis Alibaba.
+[2026-11-22 11:01] finition !!!!?
+[2026-11-22 19:54] Sauvegarde manuelle effectuée via le bouton Bureau.
+[2026-11-22 20:02] CENTRALISATION : Arborescence unifiée et index central créé.
+[2026-11-22 20:59] DÉCISION BUDGET : Stratégie 0 € avant validation -> Report de l'achat du domaine OVHcloud, priorité au verrouillage gratuit des réseaux sociaux et e-mail.
+[2026-11-22 21:03] DÉPLOIEMENT V4 PRO : Tous les fichiers mis à jour en 3 blocs et sauvegardés.
+[2026-11-22 21:10] BRIEFING IA CRÉÉ : Fichier 06_BRIEFING_IA_REPRISE.txt prêt pour les futures sessions.

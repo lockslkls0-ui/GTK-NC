@@ -1,0 +1,1649 @@
+================================================================================
+BRIEFING DE PASSATION — CAILLOU SURVIVAL (GODOT 3.5 / NOUVELLE-CALÉDONIE)
+================================================================================
+- Moteur : Godot Engine 3.5 (GLES2) | Machine : Intel Core i3-2350M / 8 Go RAM / Linux Mint
+- Règle d'or pour l'IA suivante : Toujours découper les scripts en blocs courts (< 60 lignes), éviter les '!' dans bash, et ne jamais écraser un fichier existant sans sauvegarde préalable.
+- Fonctionnalités du jeu :
+  1. Carte réelle OpenStreetMap de Nouméa (carte_noumea.json) + Carte des îles NC [M] (Bélep, Koumac, Koné/Pouembout, Poindimié, Bourail, La Foa, Dumbéa/Païta, Nouméa, Île des Pins, Ouvéa, Lifou, Maré).
+  2. Terrain & physique : routes asphaltées rapides, herbe/brousse ralentissant les véhicules (sauf 4x4), lagon bloquant à pied/voiture (nécessite Bateau ou Hélico).
+  3. 5 Véhicules (Pick-up 4x4, Minibus 12p, Moto Cross, Bateau Hors-Bord, Hélicoptère) + jauge essence avec coupure moteur nette à 0% + plein en station rouge ou bidon [T] + pompes explosives.
+  4. 4 Armes [Tab/R/Clic D/Espace] (Pistolet 9mm, Fusil à Pompe, Fusil d'Assaut, Machette) + 3 Constructions [1/2/3 + Clic G] (Bois, Tôle, Projecteur).
+  5. Trafic routier suivant les rues, habitants qui marchent, recrutement d'alliés [G] qui embarquent et tirent automatiquement, cycle Jour/Nuit, mini-missions, radar GPS et sauvegarde [F5/F9].
+
+--- CODE SOURCE DES SCRIPTS ---
+
+=== FICHIER : /home/user/Caillou_Survival/backup_scripts/Armes.gd ===
+extends Node2D
+
+var arme_idx := 0
+var noms := ["Pistolet 9mm", "Fusil à Pompe", "Fusil d'Assaut", "Machette"]
+var chargeurs := [15, 6, 30, 1]
+var max_charg := [15, 6, 30, 1]
+var reserve := 90
+var cooldown := 0.0
+
+func changer_arme() -> String:
+    arme_idx = (arme_idx + 1) % 4
+    return "🔫 Arme équipée : " + noms[arme_idx]
+
+func recharger() -> String:
+    if arme_idx == 3:
+        return "🔪 La machette n'a pas besoin de balles !"
+    var manque = max_charg[arme_idx] - chargeurs[arme_idx]
+    if manque <= 0 or reserve <= 0:
+        return "❌ Rechargement impossible."
+    var pris = min(manque, reserve)
+    chargeurs[arme_idx] += pris
+    reserve -= pris
+    return "🔄 " + noms[arme_idx] + " rechargé !"
+
+func tirer(origine : Vector2, dir : Vector2, parent_node : Node2D, liste_proj : Array) -> String:
+    if arme_idx == 3:
+        cooldown = 0.35
+        creer_balle(origine + dir * 28.0, dir, 0.12, 55, Color(0.9, 0.95, 1.0), parent_node, liste_proj)
+        return ""
+    if chargeurs[arme_idx] <= 0:
+        return "🔫 Chargeur vide ! Appuie sur [R] pour recharger !"
+    chargeurs[arme_idx] -= 1
+    if arme_idx == 0:
+        cooldown = 0.24
+        creer_balle(origine, dir, 1.2, 35, Color(1.0, 0.9, 0.2), parent_node, liste_proj)
+    elif arme_idx == 1:
+        cooldown = 0.65
+        for a in [-0.22, -0.11, 0.0, 0.11, 0.22]:
+            creer_balle(origine, dir.rotated(a), 0.45, 28, Color(1.0, 0.65, 0.15), parent_node, liste_proj)
+    elif arme_idx == 2:
+        cooldown = 0.11
+        creer_balle(origine, dir.rotated(rand_range(-0.05, 0.05)), 1.3, 28, Color(1.0, 0.95, 0.3), parent_node, liste_proj)
+    return ""
+
+func creer_balle(pos : Vector2, dir : Vector2, vie : float, degats : int, coul : Color, parent_node : Node2D, liste_proj : Array):
+    var p = Polygon2D.new()
+    p.polygon = PoolVector2Array([Vector2(-7,-2), Vector2(9,-2), Vector2(9,2), Vector2(-7,2)])
+    p.color = coul
+    p.position = pos
+    p.rotation = dir.angle()
+    p.set_meta("dir", dir)
+    p.set_meta("vie", vie)
+    p.set_meta("degats", degats)
+    parent_node.add_child(p)
+    liste_proj.append(p)
+
+=== FICHIER : /home/user/Caillou_Survival/backup_scripts/Audio.gd ===
+extends Node
+
+var p_tir : AudioStreamPlayer
+var p_boom : AudioStreamPlayer
+var p_ok : AudioStreamPlayer
+
+func _ready():
+    p_tir = AudioStreamPlayer.new(); p_tir.stream = load("res://sons/tir.wav"); add_child(p_tir)
+    p_boom = AudioStreamPlayer.new(); p_boom.stream = load("res://sons/boom.wav"); add_child(p_boom)
+    p_ok = AudioStreamPlayer.new(); p_ok.stream = load("res://sons/ok.wav"); add_child(p_ok)
+
+=== FICHIER : /home/user/Caillou_Survival/backup_scripts/Batiments.gd ===
+extends Node2D
+
+var interieur_actif := false
+var pos_rue := Vector2.ZERO
+var salle : Node2D = null
+
+func basculer(joueur : KinematicBody2D) -> String:
+    if interieur_actif:
+        interieur_actif = false
+        if salle != null:
+            salle.queue_free()
+            salle = null
+        joueur.position = pos_rue
+        return "🚪 Ressorti dans la rue."
+    interieur_actif = true
+    pos_rue = joueur.position
+    salle = Node2D.new()
+    salle.position = Vector2(9500, 9500)
+    var sol = Polygon2D.new()
+    sol.polygon = PoolVector2Array([Vector2(-240,-180), Vector2(240,-180), Vector2(240,180), Vector2(-240,180)])
+    sol.color = Color(0.28, 0.25, 0.22)
+    salle.add_child(sol)
+    add_child(salle)
+    joueur.position = Vector2(9500, 9590)
+    return "🏠 Entré dans le bâtiment ! [E] Fouiller | [V] Sortir"
+
+=== FICHIER : /home/user/Caillou_Survival/backup_scripts/CarteNC.gd ===
+extends Node2D
+
+var points_routes := []
+
+func construire_carte(chemin_json : String):
+    var terre = Polygon2D.new()
+    terre.polygon = PoolVector2Array([
+        Vector2(-4500, 4200), Vector2(-5000, 1000), Vector2(-4200, -4000),
+        Vector2(-3000, -11000), Vector2(5500, -11000), Vector2(7500, -4000),
+        Vector2(7200, 2500), Vector2(4500, 4800), Vector2(-500, 4600)
+    ])
+    terre.color = Color(0.20, 0.34, 0.19)
+    add_child(terre)
+
+    var f = File.new()
+    if f.open(chemin_json, File.READ) != OK:
+        return
+    var json = JSON.parse(f.get_as_text())
+    f.close()
+    if json.error != OK or typeof(json.result) != TYPE_DICTIONARY:
+        return
+
+    var elements = json.result.get("elements", [])
+    var lat0 := -22.3015
+    var lon0 := 166.4410
+    var echelle := 1650000.0
+
+    for el in elements:
+        var geom = el.get("geometry", [])
+        if geom.size() < 2:
+            continue
+        var tags = el.get("tags", {})
+        var pts := PoolVector2Array()
+        for p in geom:
+            var x = (float(p["lon"]) - lon0) * echelle * cos(deg2rad(lat0))
+            var y = -(float(p["lat"]) - lat0) * echelle
+            pts.append(Vector2(x, y))
+
+        if tags.get("natural") == "coastline":
+            var plage = Line2D.new()
+            plage.points = pts
+            plage.width = 110.0
+            plage.default_color = Color(0.90, 0.82, 0.58)
+            add_child(plage)
+            var lagon = Line2D.new()
+            lagon.points = pts
+            lagon.width = 50.0
+            lagon.default_color = Color(0.08, 0.72, 0.82)
+            add_child(lagon)
+        elif tags.get("leisure") == "park" and pts.size() >= 3:
+            var parc = Polygon2D.new()
+            parc.polygon = pts
+            parc.color = Color(0.15, 0.44, 0.18)
+            add_child(parc)
+        elif tags.has("highway"):
+            for pt_r in pts:
+                points_routes.append(pt_r)
+            var bord = Line2D.new()
+            bord.points = pts
+            bord.width = 92.0 if tags["highway"] in ["primary", "secondary", "tertiary"] else 58.0
+            bord.default_color = Color(0.55, 0.56, 0.58)
+            add_child(bord)
+            var route = Line2D.new()
+            route.points = pts
+            route.width = 76.0 if tags["highway"] in ["primary", "secondary", "tertiary"] else 46.0
+            route.default_color = Color(0.20, 0.21, 0.24)
+            add_child(route)
+        elif tags.has("building") and pts.size() >= 3:
+            var ombre = Polygon2D.new()
+            var pts_o := PoolVector2Array()
+            for pt in pts:
+                pts_o.append(pt + Vector2(22, 22))
+            ombre.polygon = pts_o
+            ombre.color = Color(0.04, 0.06, 0.05, 0.55)
+            add_child(ombre)
+            var bat = StaticBody2D.new()
+            var poly = Polygon2D.new()
+            poly.polygon = pts
+            poly.color = Color(0.82, 0.55, 0.42)
+            bat.add_child(poly)
+            var toit = Polygon2D.new()
+            var pts_t := PoolVector2Array()
+            for pt in pts:
+                pts_t.append(pt + Vector2(-8, -8))
+            toit.polygon = pts_t
+            toit.color = Color(0.90, 0.65, 0.50)
+            bat.add_child(toit)
+            var col = CollisionPolygon2D.new()
+            col.polygon = pts
+            bat.add_child(col)
+            add_child(bat)
+
+    var riv = Line2D.new()
+    riv.points = PoolVector2Array([Vector2(-2500,-1800), Vector2(-600,-400), Vector2(300,150), Vector2(2200,1500)])
+    riv.width = 75.0
+    riv.default_color = Color(0.06, 0.58, 0.78)
+    add_child(riv)
+    for _t in range(180):
+        var arb = Polygon2D.new()
+        arb.position = Vector2(rand_range(-3200, 3500), rand_range(-4200, 3200))
+        arb.polygon = PoolVector2Array([Vector2(-24,-20), Vector2(24,-20), Vector2(28,22), Vector2(-28,22)])
+        arb.color = Color(0.08, 0.50, 0.14)
+        add_child(arb)
+
+=== FICHIER : /home/user/Caillou_Survival/backup_scripts/Construction.gd ===
+extends Node2D
+
+var liste_structures := []
+
+func poser_structure(pos : Vector2, pos_joueur : Vector2, type_outil : int):
+    var bar = StaticBody2D.new()
+    bar.position = pos
+    bar.rotation = (pos - pos_joueur).angle() + PI / 2.0
+    var coul = Color(0.82, 0.52, 0.18)
+    var hp = 100
+    if type_outil == 2:
+        coul = Color(0.45, 0.52, 0.60)
+        hp = 260
+    elif type_outil == 3:
+        coul = Color(0.95, 0.90, 0.35)
+        hp = 80
+        var halo = Polygon2D.new()
+        halo.polygon = PoolVector2Array([Vector2(-190,-190), Vector2(190,-190), Vector2(190,190), Vector2(-190,190)])
+        halo.color = Color(1.0, 0.95, 0.6, 0.18)
+        bar.add_child(halo)
+    var vis = Polygon2D.new()
+    vis.polygon = PoolVector2Array([Vector2(-52,-13), Vector2(52,-13), Vector2(52,13), Vector2(-52,13)])
+    vis.color = coul
+    bar.add_child(vis)
+    var col = CollisionShape2D.new()
+    var sh = RectangleShape2D.new()
+    sh.extents = Vector2(52, 13)
+    col.shape = sh
+    bar.add_child(col)
+    bar.set_meta("hp", hp)
+    add_child(bar)
+    liste_structures.append(bar)
+
+=== FICHIER : /home/user/Caillou_Survival/backup_scripts/InterfaceHUD.gd ===
+extends CanvasLayer
+
+var barre_pv : ColorRect
+var barre_energie : ColorRect
+var barre_essence : ColorRect
+var hud_label : Label
+var msg_label : Label
+var carte_panel : ColorRect
+var aide_panel : ColorRect
+var btn_aide : Button
+var btn_carte : Button
+
+func _ready():
+    var fond = ColorRect.new()
+    fond.color = Color(0.05, 0.08, 0.12, 0.84)
+    fond.rect_position = Vector2(12, 10)
+    fond.rect_size = Vector2(810, 122)
+    add_child(fond)
+    barre_pv = creer_jauge(Vector2(22, 18), 190, Color(0.90, 0.20, 0.22))
+    barre_energie = creer_jauge(Vector2(225, 18), 190, Color(0.95, 0.78, 0.18))
+    barre_essence = creer_jauge(Vector2(428, 18), 190, Color(0.20, 0.78, 0.95))
+    hud_label = Label.new()
+    hud_label.rect_position = Vector2(22, 42)
+    hud_label.add_color_override("font_color", Color(1, 0.96, 0.80))
+    add_child(hud_label)
+    msg_label = Label.new()
+    msg_label.rect_position = Vector2(22, 138)
+    msg_label.add_color_override("font_color", Color(0.35, 1.0, 0.65))
+    add_child(msg_label)
+    btn_aide = Button.new(); btn_aide.text = "⚙️ Commandes [H]"; btn_aide.focus_mode = Control.FOCUS_NONE; btn_aide.rect_position = Vector2(835, 14); btn_aide.rect_size = Vector2(165, 34); add_child(btn_aide)
+    btn_carte = Button.new(); btn_carte.text = "🗺️ Carte NC [M]"; btn_carte.focus_mode = Control.FOCUS_NONE; btn_carte.rect_position = Vector2(835, 54); btn_carte.rect_size = Vector2(165, 34); add_child(btn_carte)
+    var rbg = ColorRect.new(); rbg.color = Color(0.03, 0.14, 0.18, 0.85); rbg.rect_position = Vector2(835, 100); rbg.rect_size = Vector2(165, 165); add_child(rbg)
+    var rj = ColorRect.new(); rj.color = Color(0.2, 0.8, 1.0); rj.rect_position = Vector2(915, 180); rj.rect_size = Vector2(6, 6); add_child(rj)
+    creer_panneaux()
+
+func creer_jauge(pos : Vector2, w : float, coul : Color) -> ColorRect:
+    var bg = ColorRect.new(); bg.color = Color(0.15, 0.15, 0.18); bg.rect_position = pos; bg.rect_size = Vector2(w, 16); add_child(bg)
+    var bar = ColorRect.new(); bar.color = coul; bar.rect_position = pos; bar.rect_size = Vector2(w, 16); add_child(bar)
+    return bar
+
+func ajouter_ville(nom : String, pos : Vector2):
+    var l = Label.new(); l.text = nom; l.rect_position = pos; l.add_color_override("font_color", Color(1, 0.92, 0.5)); carte_panel.add_child(l)
+
+func creer_panneaux():
+    aide_panel = ColorRect.new(); aide_panel.color = Color(0.06, 0.09, 0.14, 0.96); aide_panel.rect_position = Vector2(190, 140); aide_panel.rect_size = Vector2(640, 340); aide_panel.visible = false
+    var txt = Label.new(); txt.rect_position = Vector2(24, 20)
+    txt.text = "⚙️ COMMANDES — CAILLOU SURVIVAL\n\n🏃 [ZQSD] Bouger | ⚡ [Maj] Sprint | 🔫 [Clic D / Espace] Tirer | 🔄 [R] Recharger | 🔀 [Tab] Armes\n📦 [E] Fouiller | 🏠 [V] Bâtiment | 🥫 [C] Vivres | 🚙 [F] Véhicule | ⛽ [T] Plein | 🤝 [G] Recruter\n🛠️ [Clic G] Construire (1: Bois | 2: Tôle | 3: Projecteur) | 💾 [F5/F9] Sauvegarde | 🗺️ [M] Carte NC"
+    aide_panel.add_child(txt); add_child(aide_panel)
+    carte_panel = ColorRect.new(); carte_panel.color = Color(0.04, 0.24, 0.36, 0.95); carte_panel.rect_position = Vector2(160, 120); carte_panel.rect_size = Vector2(700, 440); carte_panel.visible = false
+    var gt = Polygon2D.new(); gt.polygon = PoolVector2Array([Vector2(140,110), Vector2(185,95), Vector2(360,210), Vector2(520,315), Vector2(500,345), Vector2(320,245), Vector2(130,135)]); gt.color = Color(0.24, 0.58, 0.30); carte_panel.add_child(gt)
+    ajouter_ville("📍 Bélep", Vector2(75, 42)); ajouter_ville("📍 Koumac", Vector2(145, 88)); ajouter_ville("📍 Koné / Pouembout", Vector2(220, 160)); ajouter_ville("📍 Poindimié", Vector2(315, 155)); ajouter_ville("📍 Bourail", Vector2(305, 238)); ajouter_ville("📍 La Foa", Vector2(382, 272)); ajouter_ville("📍 Dumbéa / Païta", Vector2(432, 302)); ajouter_ville("📍 Nouméa (QG)", Vector2(465, 336)); ajouter_ville("📍 Île des Pins", Vector2(538, 396)); ajouter_ville("📍 Ouvéa", Vector2(448, 112)); ajouter_ville("📍 Lifou", Vector2(515, 160)); ajouter_ville("📍 Maré", Vector2(582, 222))
+    add_child(carte_panel)
+
+func maj_texte(pv : float, en : float, ess : float, est_nuit : bool, vague : int, bois : int, metal : int, bidons : int, vivres : int, arme_nom : String, ch : int, res : int, nb_al : int, veh_nom : String):
+    barre_pv.rect_size.x = 190.0 * clamp(pv / 100.0, 0.0, 1.0)
+    barre_energie.rect_size.x = 190.0 * clamp(en / 100.0, 0.0, 1.0)
+    barre_essence.rect_size.x = 190.0 * clamp(ess / 100.0, 0.0, 1.0)
+    var moment = "🌙 NUIT — VAGUE " + str(vague) if est_nuit else "☀️ JOUR — VAGUE " + str(vague)
+    var auto_txt = "🚙 " + veh_nom + " (" + str(int(ess)) + "%)" if veh_nom != "" else "🏃 À pied ([F] Véhicule)"
+    hud_label.text = "❤️ PV: " + str(int(pv)) + " | ⚡ Énergie: " + str(int(en)) + " | ⛽ Essence: " + str(int(ess)) + "% | " + moment + "\n🔫 " + arme_nom + " (" + str(ch) + " | Rés: " + str(res) + ") [Tab/R] | 🤝 Escouade: " + str(nb_al) + " | " + auto_txt + "\n🪵 Bois: " + str(bois) + " | 🔩 Métal: " + str(metal) + " | 🛢️ Bidons: " + str(bidons) + " | 🥫 Vivres: " + str(vivres) + " | [V] Bâtiment [E] Fouiller [T] Plein"
+
+=== FICHIER : /home/user/Caillou_Survival/backup_scripts/Joueur.gd ===
+extends KinematicBody2D
+
+var corps_visuel : Node2D
+var lampe : Polygon2D
+var cam : Camera2D
+var speed := 340.0
+var pv := 100.0
+var pv_max := 100.0
+var energie := 100.0
+var energie_max := 100.0
+var en_vehicule := false
+var vehicule_ref : Node2D = null
+
+func _ready():
+    lampe = Polygon2D.new()
+    lampe.polygon = PoolVector2Array([Vector2(14,-8), Vector2(440,-160), Vector2(440,160), Vector2(14,8)])
+    lampe.color = Color(1.0, 0.95, 0.65, 0.26)
+    lampe.visible = false
+    add_child(lampe)
+    corps_visuel = Node2D.new()
+    var veste = Polygon2D.new()
+    veste.polygon = PoolVector2Array([Vector2(-10,-18), Vector2(10,-18), Vector2(12,18), Vector2(-10,18)])
+    veste.color = Color(0.18, 0.45, 0.78)
+    corps_visuel.add_child(veste)
+    var tete = Polygon2D.new()
+    tete.polygon = PoolVector2Array([Vector2(-8,-9), Vector2(10,-9), Vector2(10,9), Vector2(-8,9)])
+    tete.color = Color(0.92, 0.76, 0.62)
+    corps_visuel.add_child(tete)
+    add_child(corps_visuel)
+    var col = CollisionShape2D.new()
+    var sh = CircleShape2D.new()
+    sh.radius = 16.0
+    col.shape = sh
+    add_child(col)
+    cam = Camera2D.new()
+    cam.current = true
+    cam.zoom = Vector2(0.85, 0.85)
+    add_child(cam)
+
+func _physics_process(delta):
+    if pv <= 0:
+        return
+    if not en_vehicule:
+        corps_visuel.look_at(get_global_mouse_position())
+        lampe.look_at(get_global_mouse_position())
+    var dir := Vector2.ZERO
+    if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D): dir.x += 1
+    if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_Q): dir.x -= 1
+    if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S): dir.y += 1
+    if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z): dir.y -= 1
+    if en_vehicule and vehicule_ref != null:
+        var v_act = vehicule_ref.get_meta("vit")
+        if dir.length() > 0 and v_act > 0.0:
+            vehicule_ref.rotation = lerp_angle(vehicule_ref.rotation, dir.angle(), 7.0 * delta)
+            move_and_slide(Vector2(cos(vehicule_ref.rotation), sin(vehicule_ref.rotation)) * v_act)
+            vehicule_ref.position = position
+    elif dir.length() > 0:
+        var mult = 1.65 if (Input.is_key_pressed(KEY_SHIFT) and energie > 5.0) else 1.0
+        if mult > 1.0: energie = max(0.0, energie - 28.0 * delta)
+        else: energie = min(energie_max, energie + 15.0 * delta)
+        move_and_slide(dir.normalized() * speed * mult)
+
+=== FICHIER : /home/user/Caillou_Survival/backup_scripts/Main.gd ===
+extends Node2D
+
+const CarteScript = preload("res://scripts/CarteNC.gd")
+const JoueurScript = preload("res://scripts/Joueur.gd")
+const ConstrScript = preload("res://scripts/Construction.gd")
+const HudScript = preload("res://scripts/InterfaceHUD.gd")
+const ArmesScript = preload("res://scripts/Armes.gd")
+const VehiculesScript = preload("res://scripts/Vehicules.gd")
+const BatimentsScript = preload("res://scripts/Batiments.gd")
+const PopScript = preload("res://scripts/Population.gd")
+const MondeScript = preload("res://scripts/MondeVivant.gd")
+const AudioScript = preload("res://scripts/Audio.gd")
+
+var carte : Node2D
+var joueur : KinematicBody2D
+var constr : Node2D
+var hud : CanvasLayer
+var armes : Node2D
+var veh : Node2D
+var bat : Node2D
+var pop : Node2D
+var monde : Node2D
+var audio : Node
+var nuit_overlay : CanvasModulate
+
+var bois = 140
+var metal = 60
+var bidons = 2
+var vivres = 5
+var vague = 1
+var est_nuit = false
+var outil = 1
+var temps_cycle = 0.0
+var spawn_timer = 0.0
+var caisses = []
+var projectiles = []
+
+func _ready():
+    randomize()
+    carte = CarteScript.new(); add_child(carte); carte.construire_carte("res://carte_noumea.json")
+    constr = ConstrScript.new(); add_child(constr)
+    armes = ArmesScript.new(); add_child(armes)
+    veh = VehiculesScript.new(); add_child(veh); veh.generer_flotte_et_stations()
+    bat = BatimentsScript.new(); add_child(bat)
+    pop = PopScript.new(); add_child(pop); pop.peupler()
+    monde = MondeScript.new(); add_child(monde); monde.initialiser_trafic(carte.points_routes)
+    audio = AudioScript.new(); add_child(audio)
+    joueur = JoueurScript.new(); add_child(joueur)
+    nuit_overlay = CanvasModulate.new(); add_child(nuit_overlay)
+    hud = HudScript.new(); add_child(hud)
+    hud.btn_aide.connect("pressed", self, "_toggle_aide")
+    hud.btn_carte.connect("pressed", self, "_toggle_carte")
+    generer_caisses(120)
+    hud.msg_label.text = "🌴 " + monde.mission_titre
+
+func _toggle_aide():
+    hud.aide_panel.visible = not hud.aide_panel.visible
+    hud.carte_panel.visible = false
+
+func _toggle_carte():
+    hud.carte_panel.visible = not hud.carte_panel.visible
+    hud.aide_panel.visible = false
+
+func generer_caisses(nb : int):
+    for i in range(nb):
+        var c = Node2D.new()
+        c.position = Vector2(75, 55) if i == 0 else Vector2(rand_range(-2800, 3200), rand_range(-4500, 2800))
+        var vis = Polygon2D.new()
+        vis.polygon = PoolVector2Array([Vector2(-15,-15), Vector2(15,-15), Vector2(15,15), Vector2(-15,15)])
+        var t = i % 5
+        vis.color = [Color(0.88,0.62,0.20), Color(0.55,0.68,0.78), Color(0.20,0.88,0.35), Color(0.95,0.88,0.15), Color(0.90,0.30,0.25)][t]
+        c.add_child(vis); c.set_meta("type", t); add_child(c); caisses.append(c)
+
+func _physics_process(delta):
+    if joueur.pv <= 0:
+        hud.msg_label.text = "💀 TU ES TOMBÉ ! Appuie sur [F9] pour charger."
+        return
+    temps_cycle += delta
+    if temps_cycle >= 180.0:
+        temps_cycle = 0.0; est_nuit = not est_nuit; joueur.lampe.visible = est_nuit
+        nuit_overlay.color = Color(0.14, 0.18, 0.30) if est_nuit else Color(1, 1, 1)
+        if not est_nuit: vague += 1
+    if joueur.en_vehicule and joueur.vehicule_ref != null:
+        var ess = joueur.vehicule_ref.get_meta("essence")
+        if ess <= 0.0:
+            joueur.vehicule_ref.set_meta("vit", 0.0)
+            hud.msg_label.text = "⛽ PANNE SÈCHE ! Appuie sur [T] avec un bidon ou à la station !"
+        else:
+            joueur.vehicule_ref.set_meta("vit", joueur.vehicule_ref.get_meta("vit_max"))
+            if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_DOWN):
+                joueur.vehicule_ref.set_meta("essence", max(0.0, ess - 4.0 * delta))
+    if armes.cooldown > 0: armes.cooldown -= delta
+    if Input.is_key_pressed(KEY_SPACE) and armes.cooldown <= 0 and not hud.aide_panel.visible and not hud.carte_panel.visible:
+        var err = armes.tirer(joueur.position, (get_global_mouse_position() - joueur.position).normalized(), self, projectiles)
+        if err == "": audio.p_tir.play()
+        else: hud.msg_label.text = err
+    if est_nuit:
+        spawn_timer -= delta
+        if spawn_timer <= 0:
+            spawn_timer = max(1.2, 4.0 - vague * 0.3)
+            pop.spawn_ennemi(joueur.position, vague)
+    var gain = monde.maj_trafic_et_mission(delta, joueur.position, hud)
+    if gain > 0:
+        bois += gain
+        metal += gain / 2
+        audio.p_ok.play()
+    monde.maj_radar(hud, joueur.position, pop.allies, veh.vehicules)
+    gerer_combat(delta)
+    var nb_al = 0
+    for a in pop.allies:
+        var cd_a = a.get_meta("cd") - delta; a.set_meta("cd", cd_a)
+        if a.get_meta("recrute"):
+            nb_al += 1
+            if joueur.en_vehicule and joueur.vehicule_ref != null and nb_al < joueur.vehicule_ref.get_meta("places"):
+                a.visible = false; a.position = joueur.position
+            else:
+                a.visible = true
+                if a.position.distance_to(joueur.position) > 110.0:
+                    a.look_at(joueur.position); a.move_and_slide((joueur.position - a.position).normalized() * 340.0)
+            for en_d in pop.ennemis:
+                if a.visible and a.position.distance_to(en_d.position) < 420.0 and cd_a <= 0:
+                    a.set_meta("cd", 0.65); a.look_at(en_d.position)
+                    armes.creer_balle(a.position, (en_d.position - a.position).normalized(), 1.2, 30, Color(0.3, 1.0, 0.5), self, projectiles)
+                    break
+    var ess_act = joueur.vehicule_ref.get_meta("essence") if (joueur.en_vehicule and joueur.vehicule_ref != null) else 100.0
+    var nom_v = joueur.vehicule_ref.get_meta("nom") if (joueur.en_vehicule and joueur.vehicule_ref != null) else ""
+    hud.maj_texte(joueur.pv, joueur.energie, ess_act, est_nuit, vague, bois, metal, bidons, vivres, armes.noms[armes.arme_idx], armes.chargeurs[armes.arme_idx], armes.reserve, nb_al, nom_v)
+
+func gerer_combat(delta):
+    for i in range(projectiles.size() - 1, -1, -1):
+        var p = projectiles[i]; p.position += p.get_meta("dir") * 980.0 * delta; var v = p.get_meta("vie") - delta; p.set_meta("vie", v); var hit = false
+        var msg_e = veh.verifier_explosion_pompe(p.position, pop.ennemis, joueur)
+        if msg_e != "": hud.msg_label.text = msg_e; audio.p_boom.play(); hit = true
+        for j in range(pop.ennemis.size() - 1, -1, -1):
+            var en = pop.ennemis[j]
+            if p.position.distance_to(en.position) < 26.0:
+                var hp = en.get_meta("hp") - p.get_meta("degats"); en.set_meta("hp", hp); hit = true
+                if hp <= 0:
+                    en.queue_free()
+                    pop.ennemis.remove(j)
+                    bois += 6
+                    metal += 3
+                    armes.reserve += 5
+                break
+        if v <= 0 or hit:
+            p.queue_free()
+            projectiles.remove(i)
+    for k in range(pop.ennemis.size() - 1, -1, -1):
+        var en2 = pop.ennemis[k]; var cd = en2.get_meta("cd") - delta; en2.set_meta("cd", cd); en2.look_at(joueur.position)
+        en2.move_and_slide((joueur.position - en2.position).normalized() * (165.0 + vague * 10.0))
+        if joueur.en_vehicule and en2.position.distance_to(joueur.position) < 55.0:
+            en2.queue_free()
+            pop.ennemis.remove(k)
+            bois += 4
+            continue
+        if not joueur.en_vehicule and en2.position.distance_to(joueur.position) < 34.0 and cd <= 0:
+            en2.set_meta("cd", 1.0)
+            joueur.pv = max(0.0, joueur.pv - 12.0)
+
+func _unhandled_input(event):
+    if event is InputEventMouseButton and event.pressed:
+        if event.button_index == BUTTON_LEFT and not hud.carte_panel.visible and not hud.aide_panel.visible and not joueur.en_vehicule:
+            if outil == 1 and bois >= 10:
+                bois -= 10
+                constr.poser_structure(get_global_mouse_position(), joueur.position, 1)
+            elif outil == 2 and bois >= 20 and metal >= 10:
+                bois -= 20
+                metal -= 10
+                constr.poser_structure(get_global_mouse_position(), joueur.position, 2)
+            elif outil == 3 and bois >= 15 and metal >= 15:
+                bois -= 15
+                metal -= 15
+                constr.poser_structure(get_global_mouse_position(), joueur.position, 3)
+        elif event.button_index == BUTTON_RIGHT and armes.cooldown <= 0 and not hud.carte_panel.visible and not hud.aide_panel.visible:
+            var err = armes.tirer(joueur.position, (get_global_mouse_position() - joueur.position).normalized(), self, projectiles)
+            if err == "": audio.p_tir.play()
+            else: hud.msg_label.text = err
+        elif event.button_index == BUTTON_WHEEL_UP: joueur.cam.zoom *= 0.85
+        elif event.button_index == BUTTON_WHEEL_DOWN: joueur.cam.zoom *= 1.15
+    elif event is InputEventKey and event.pressed:
+        if event.scancode == KEY_H or event.scancode == KEY_ESCAPE: _toggle_aide()
+        elif event.scancode == KEY_M: _toggle_carte()
+        elif event.scancode == KEY_TAB: hud.msg_label.text = armes.changer_arme()
+        elif event.scancode == KEY_V and not joueur.en_vehicule: hud.msg_label.text = bat.basculer(joueur)
+        elif event.scancode == KEY_C and vivres > 0:
+            vivres -= 1
+            joueur.pv = min(100.0, joueur.pv + 25.0)
+            joueur.energie = 100.0
+            audio.p_ok.play()
+            hud.msg_label.text = "🥫 Vivres consommés !"
+        elif event.scancode == KEY_E:
+            for i in range(caisses.size() - 1, -1, -1):
+                if joueur.position.distance_to(caisses[i].position) < 95.0:
+                    var t = caisses[i].get_meta("type"); caisses[i].queue_free(); caisses.remove(i)
+                    if t == 0: bois += 25
+                    elif t == 1: metal += 20
+                    elif t == 2: joueur.pv = min(100.0, joueur.pv + 30.0)
+                    elif t == 3: armes.reserve += 35
+                    else:
+                        bidons += 1
+                        vivres += 2
+                    audio.p_ok.play(); hud.msg_label.text = "📦 Caisse fouillée !"; break
+        elif event.scancode == KEY_T:
+            var rp = veh.faire_le_plein(joueur.position, joueur.vehicule_ref, bidons); bidons = rp["bidons"]; hud.msg_label.text = rp["msg"]
+            if rp["ok"]: audio.p_ok.play()
+        elif event.scancode == KEY_R:
+            hud.msg_label.text = armes.recharger()
+            audio.p_ok.play()
+        elif event.scancode == KEY_F:
+            if joueur.en_vehicule:
+                joueur.en_vehicule = false
+                joueur.corps_visuel.visible = true
+                joueur.position += Vector2(0,48)
+                joueur.vehicule_ref = null
+            else:
+                for v in veh.vehicules:
+                    if joueur.position.distance_to(v.position) < 110.0:
+                        joueur.en_vehicule = true
+                        joueur.vehicule_ref = v
+                        joueur.corps_visuel.visible = false
+                        joueur.position = v.position
+                        hud.msg_label.text = "🚙 " + v.get_meta("nom")
+                        break
+        elif event.scancode == KEY_G:
+            for a in pop.allies:
+                if not a.get_meta("recrute") and joueur.position.distance_to(a.position) < 130.0: a.set_meta("recrute", true); audio.p_ok.play(); hud.msg_label.text = "🤝 Survivant recruté !"; break
+        elif event.scancode == KEY_F5:
+            var f = File.new(); f.open("user://save_caillou.json", File.WRITE); f.store_string(to_json({"x": joueur.position.x, "y": joueur.position.y, "bois": bois, "metal": metal, "pv": joueur.pv, "vague": vague})); f.close(); audio.p_ok.play(); hud.msg_label.text = "💾 Sauvegardé !"
+        elif event.scancode == KEY_F9:
+            var f2 = File.new()
+            if f2.open("user://save_caillou.json", File.READ) == OK:
+                var d = parse_json(f2.get_as_text()); f2.close(); joueur.position = Vector2(d["x"], d["y"]); bois = d["bois"]; metal = d["metal"]; joueur.pv = d["pv"]; vague = d["vague"]; audio.p_ok.play(); hud.msg_label.text = "📂 Chargé !"
+        elif event.scancode == KEY_1: outil = 1
+        elif event.scancode == KEY_2: outil = 2
+        elif event.scancode == KEY_3: outil = 3
+
+=== FICHIER : /home/user/Caillou_Survival/backup_scripts/MondeVivant.gd ===
+extends Node2D
+
+var trafic_autos := []
+var mission_titre := "Mission 1 : Rallie le point jaune (Anse Vata) !"
+var mission_cible := Vector2(650, -480)
+var mission_num := 1
+var points_radar := []
+var reseau_routes := []
+
+func initialiser_trafic(pts_routes : Array):
+    reseau_routes = pts_routes
+    for i in range(16):
+        var v = Node2D.new()
+        var p_dep = reseau_routes[randi() % reseau_routes.size()] if reseau_routes.size() > 0 else Vector2(rand_range(-1500, 1500), rand_range(-1500, 1500))
+        v.position = p_dep
+        var car = Polygon2D.new()
+        car.polygon = PoolVector2Array([Vector2(-38,-18), Vector2(38,-18), Vector2(38,18), Vector2(-38,18)])
+        car.color = [Color(0.85,0.85,0.88), Color(0.2,0.4,0.7), Color(0.7,0.2,0.2), Color(0.2,0.2,0.22)][i % 4]
+        v.add_child(car)
+        v.set_meta("cible", p_dep)
+        add_child(v)
+        trafic_autos.append(v)
+
+func maj_trafic_et_mission(delta : float, pos_joueur : Vector2, hud : CanvasLayer) -> int:
+    for v in trafic_autos:
+        var cible = v.get_meta("cible")
+        if v.position.distance_to(cible) < 35.0 and reseau_routes.size() > 0:
+            var prochains = []
+            for pt in reseau_routes:
+                var d = v.position.distance_to(pt)
+                if d > 80.0 and d < 450.0:
+                    prochains.append(pt)
+            if prochains.size() > 0:
+                cible = prochains[randi() % prochains.size()]
+            else:
+                cible = reseau_routes[randi() % reseau_routes.size()]
+                v.position = cible
+            v.set_meta("cible", cible)
+        var dir = (cible - v.position).normalized()
+        v.rotation = dir.angle()
+        v.position += dir * 230.0 * delta
+
+    var recompense := 0
+    if pos_joueur.distance_to(mission_cible) < 120.0:
+        recompense = 50 * mission_num
+        mission_num += 1
+        var lieux = [
+            {"t": "Mission 2 : Ravitaillement Baie des Citrons !", "p": Vector2(-780, -320)},
+            {"t": "Mission 3 : Col du Ouen Toro !", "p": Vector2(1150, 680)},
+            {"t": "Mission 4 : Quartier Latin !", "p": Vector2(-350, -1450)},
+            {"t": "Mission 5 : Route de Dumbéa !", "p": Vector2(1600, -1200)}
+        ]
+        var idx = (mission_num - 2) % lieux.size()
+        mission_titre = lieux[idx]["t"]
+        mission_cible = lieux[idx]["p"]
+        hud.msg_label.text = "🏆 MISSION RÉUSSIE ! +" + str(recompense) + " Bois & Métal !"
+    return recompense
+
+func maj_radar(hud : CanvasLayer, pos_j : Vector2, allies : Array, vehicules : Array):
+    for p in points_radar:
+        p.queue_free()
+    points_radar.clear()
+    var centre = Vector2(917, 182)
+    var ech = 0.035
+    ajouter_blip(hud, centre + (mission_cible - pos_j) * ech, Color(1.0, 0.9, 0.1), 6)
+    for a in allies:
+        ajouter_blip(hud, centre + (a.position - pos_j) * ech, Color(0.2, 1.0, 0.4), 4)
+    for v in vehicules:
+        ajouter_blip(hud, centre + (v.position - pos_j) * ech, Color(0.3, 0.7, 1.0), 4)
+
+func ajouter_blip(hud : CanvasLayer, pos : Vector2, coul : Color, taille : int):
+    if pos.x < 838 or pos.x > 996 or pos.y < 103 or pos.y > 261:
+        return
+    var b = ColorRect.new()
+    b.color = coul
+    b.rect_position = pos
+    b.rect_size = Vector2(taille, taille)
+    hud.add_child(b)
+    points_radar.append(b)
+
+=== FICHIER : /home/user/Caillou_Survival/backup_scripts/Population.gd ===
+extends Node2D
+
+var allies := []
+var ennemis := []
+
+func creer_humain(coul : Color) -> Node2D:
+    var corps = Node2D.new()
+    var ep = Polygon2D.new()
+    ep.polygon = PoolVector2Array([Vector2(-10,-17), Vector2(10,-17), Vector2(11,17), Vector2(-10,17)])
+    ep.color = coul
+    corps.add_child(ep)
+    var tete = Polygon2D.new()
+    tete.polygon = PoolVector2Array([Vector2(-7,-8), Vector2(9,-8), Vector2(9,8), Vector2(-7,8)])
+    tete.color = Color(0.92, 0.76, 0.62)
+    corps.add_child(tete)
+    return corps
+
+func peupler():
+    for j in range(14):
+        var a = KinematicBody2D.new()
+        a.position = Vector2(-130 + j * 45, 90) if j < 2 else Vector2(rand_range(-1600, 1800), rand_range(-2200, 1600))
+        a.add_child(creer_humain(Color(0.18, 0.75, 0.38)))
+        var col = CollisionShape2D.new()
+        var sh = CircleShape2D.new()
+        sh.radius = 15.0
+        col.shape = sh
+        a.add_child(col)
+        a.set_meta("recrute", false)
+        a.set_meta("cd", 0.0)
+        a.set_meta("dir", Vector2(1, 0))
+        add_child(a)
+        allies.append(a)
+
+func _physics_process(_delta):
+    for a in allies:
+        if !a.get_meta("recrute"):
+            var dir = a.get_meta("dir")
+            if randf() < 0.02:
+                dir = Vector2(rand_range(-1, 1), rand_range(-1, 1)).normalized()
+                a.set_meta("dir", dir)
+            a.look_at(a.position + dir)
+            a.move_and_slide(dir * 95.0)
+
+func spawn_ennemi(pos_joueur : Vector2, vague : int):
+    var en = KinematicBody2D.new()
+    var ang = rand_range(0, TAU)
+    en.position = pos_joueur + Vector2(cos(ang), sin(ang)) * 900.0
+    en.add_child(creer_humain(Color(0.88, 0.16, 0.16)))
+    var col = CollisionShape2D.new()
+    var sh = CircleShape2D.new()
+    sh.radius = 15.0
+    col.shape = sh
+    en.add_child(col)
+    en.set_meta("hp", 65 + vague * 15)
+    en.set_meta("cd", 0.0)
+    add_child(en)
+    ennemis.append(en)
+
+=== FICHIER : /home/user/Caillou_Survival/backup_scripts/Vehicules.gd ===
+extends Node2D
+
+var vehicules := []
+var pompes := []
+var fumees := []
+var herses := []
+
+func ajouter_veh(nom : String, places : int, vit : float, coul : Color, w : float, h : float, pos : Vector2):
+    var v = Node2D.new()
+    v.position = pos
+    var car = Polygon2D.new()
+    car.polygon = PoolVector2Array([Vector2(-w,-h), Vector2(w,-h), Vector2(w,h), Vector2(-w,h)])
+    car.color = coul
+    v.add_child(car)
+    v.set_meta("nom", nom)
+    v.set_meta("places", places)
+    v.set_meta("vit", vit)
+    v.set_meta("vit_max", vit)
+    v.set_meta("essence", 100.0)
+    add_child(v)
+    vehicules.append(v)
+
+func generer_flotte_et_stations():
+    ajouter_veh("Pick-up 4x4", 8, 760.0, Color(0.92,0.92,0.95), 46, 24, Vector2(140, -110))
+    ajouter_veh("Minibus Escouade", 12, 650.0, Color(0.25,0.45,0.75), 58, 26, Vector2(260, -110))
+    ajouter_veh("Moto Cross", 2, 940.0, Color(0.90,0.28,0.15), 28, 12, Vector2(80, -160))
+    ajouter_veh("Bateau Hors-Bord", 6, 820.0, Color(0.95,0.95,1.0), 52, 20, Vector2(-320, 260))
+    ajouter_veh("Hélicoptère", 5, 980.0, Color(0.25,0.28,0.32), 48, 18, Vector2(320, -240))
+
+    var pos_stations = [Vector2(-240, -240), Vector2(850, -650), Vector2(-950, 720), Vector2(1450, 1100)]
+    for sp in pos_stations:
+        var dalle = Polygon2D.new()
+        dalle.position = sp
+        dalle.polygon = PoolVector2Array([Vector2(-90,-60), Vector2(90,-60), Vector2(90,60), Vector2(-90,60)])
+        dalle.color = Color(0.32, 0.34, 0.38)
+        add_child(dalle)
+        for dx in [-35, 35]:
+            var pompe = Node2D.new()
+            pompe.position = sp + Vector2(dx, 0)
+            var vis = Polygon2D.new()
+            vis.polygon = PoolVector2Array([Vector2(-12,-12), Vector2(12,-12), Vector2(12,12), Vector2(-12,12)])
+            vis.color = Color(0.92, 0.22, 0.18)
+            pompe.add_child(vis)
+            pompe.set_meta("intacte", true)
+            add_child(pompe)
+            pompes.append(pompe)
+
+func verifier_explosion_pompe(pos_balle : Vector2, ennemis : Array, joueur : KinematicBody2D) -> String:
+    for p in pompes:
+        if p.get_meta("intacte") and pos_balle.distance_to(p.position) < 28.0:
+            p.set_meta("intacte", false)
+            p.get_child(0).color = Color(0.12, 0.12, 0.12)
+            for j in range(ennemis.size() - 1, -1, -1):
+                if ennemis[j].position.distance_to(p.position) < 260.0:
+                    ennemis[j].queue_free()
+                    ennemis.remove(j)
+            if joueur.position.distance_to(p.position) < 220.0:
+                joueur.pv = max(0.0, joueur.pv - 40.0)
+            for _f in range(14):
+                var fum = Polygon2D.new()
+                fum.polygon = PoolVector2Array([Vector2(-35,-25), Vector2(35,-25), Vector2(35,25), Vector2(-35,25)])
+                fum.color = Color(0.08, 0.08, 0.08, 0.65)
+                fum.position = p.position + Vector2(rand_range(-70, 70), rand_range(-70, 70))
+                add_child(fum)
+                fumees.append(fum)
+            return "💥 EXPLOSION DE LA POMPE À ESSENCE ! Fumée noire et dégâts de zone !"
+    return ""
+
+func faire_le_plein(pos_joueur : Vector2, vehicule_actuel : Node2D, bidons : int) -> Dictionary:
+    if vehicule_actuel == null:
+        return {"ok": false, "bidons": bidons, "msg": "⛽ Monte d'abord dans un véhicule [F] pour faire le plein."}
+    for p in pompes:
+        if p.get_meta("intacte") and pos_joueur.distance_to(p.position) < 150.0:
+            vehicule_actuel.set_meta("essence", 100.0)
+            return {"ok": true, "bidons": bidons, "msg": "⛽ Réservoir rempli à 100 % à la station-service !"}
+    if bidons > 0:
+        vehicule_actuel.set_meta("essence", min(100.0, vehicule_actuel.get_meta("essence") + 50.0))
+        return {"ok": true, "bidons": bidons - 1, "msg": "🛢️ Bidon utilisé : +50 % d'essence !"}
+    return {"ok": false, "bidons": bidons, "msg": "⛽ Approche d'une pompe rouge ou trouve un bidon [E] pour faire le plein [T]."}
+
+=== FICHIER : /home/user/Caillou_Survival/scripts/Armes.gd ===
+extends Node2D
+
+var arme_idx := 0
+var noms := ["Pistolet 9mm", "Fusil à Pompe", "Fusil d'Assaut", "Machette"]
+var chargeurs := [15, 6, 30, 1]
+var max_charg := [15, 6, 30, 1]
+var reserve := 90
+var cooldown := 0.0
+
+func changer_arme() -> String:
+    arme_idx = (arme_idx + 1) % 4
+    return "🔫 Arme équipée : " + noms[arme_idx]
+
+func recharger() -> String:
+    if arme_idx == 3:
+        return "🔪 La machette n'a pas besoin de balles !"
+    var manque = max_charg[arme_idx] - chargeurs[arme_idx]
+    if manque <= 0 or reserve <= 0:
+        return "❌ Rechargement impossible."
+    var pris = min(manque, reserve)
+    chargeurs[arme_idx] += pris
+    reserve -= pris
+    return "🔄 " + noms[arme_idx] + " rechargé !"
+
+func tirer(origine : Vector2, dir : Vector2, parent_node : Node2D, liste_proj : Array) -> String:
+    if arme_idx == 3:
+        cooldown = 0.35
+        creer_balle(origine + dir * 28.0, dir, 0.12, 55, Color(0.9, 0.95, 1.0), parent_node, liste_proj)
+        return ""
+    if chargeurs[arme_idx] <= 0:
+        return "🔫 Chargeur vide ! Appuie sur [R] pour recharger !"
+    chargeurs[arme_idx] -= 1
+    if arme_idx == 0:
+        cooldown = 0.24
+        creer_balle(origine, dir, 1.2, 35, Color(1.0, 0.9, 0.2), parent_node, liste_proj)
+    elif arme_idx == 1:
+        cooldown = 0.65
+        for a in [-0.22, -0.11, 0.0, 0.11, 0.22]:
+            creer_balle(origine, dir.rotated(a), 0.45, 28, Color(1.0, 0.65, 0.15), parent_node, liste_proj)
+    elif arme_idx == 2:
+        cooldown = 0.11
+        creer_balle(origine, dir.rotated(rand_range(-0.05, 0.05)), 1.3, 28, Color(1.0, 0.95, 0.3), parent_node, liste_proj)
+    return ""
+
+func creer_balle(pos : Vector2, dir : Vector2, vie : float, degats : int, coul : Color, parent_node : Node2D, liste_proj : Array):
+    var p = Polygon2D.new()
+    p.polygon = PoolVector2Array([Vector2(-7,-2), Vector2(9,-2), Vector2(9,2), Vector2(-7,2)])
+    p.color = coul
+    p.position = pos
+    p.rotation = dir.angle()
+    p.set_meta("dir", dir)
+    p.set_meta("vie", vie)
+    p.set_meta("degats", degats)
+    parent_node.add_child(p)
+    liste_proj.append(p)
+
+=== FICHIER : /home/user/Caillou_Survival/scripts/Audio.gd ===
+extends Node
+
+var p_tir : AudioStreamPlayer
+var p_boom : AudioStreamPlayer
+var p_ok : AudioStreamPlayer
+
+func _ready():
+    p_tir = AudioStreamPlayer.new(); p_tir.stream = load("res://sons/tir.wav"); add_child(p_tir)
+    p_boom = AudioStreamPlayer.new(); p_boom.stream = load("res://sons/boom.wav"); add_child(p_boom)
+    p_ok = AudioStreamPlayer.new(); p_ok.stream = load("res://sons/ok.wav"); add_child(p_ok)
+
+=== FICHIER : /home/user/Caillou_Survival/scripts/Batiments.gd ===
+extends Node2D
+
+var interieur_actif := false
+var pos_rue := Vector2.ZERO
+var salle : Node2D = null
+
+func basculer(joueur : KinematicBody2D) -> String:
+    if interieur_actif:
+        interieur_actif = false
+        if salle != null:
+            salle.queue_free()
+            salle = null
+        joueur.position = pos_rue
+        return "🚪 Ressorti dans la rue."
+    interieur_actif = true
+    pos_rue = joueur.position
+    salle = Node2D.new()
+    salle.position = Vector2(9500, 9500)
+    var sol = Polygon2D.new()
+    sol.polygon = PoolVector2Array([Vector2(-240,-180), Vector2(240,-180), Vector2(240,180), Vector2(-240,180)])
+    sol.color = Color(0.28, 0.25, 0.22)
+    salle.add_child(sol)
+    add_child(salle)
+    joueur.position = Vector2(9500, 9590)
+    return "🏠 Entré dans le bâtiment ! [E] Fouiller | [V] Sortir"
+
+=== FICHIER : /home/user/Caillou_Survival/scripts/CarteNC.gd ===
+extends Node2D
+
+var points_routes := []
+
+func construire_carte(chemin_json : String):
+    var terre = Polygon2D.new()
+    terre.polygon = PoolVector2Array([
+        Vector2(-4500, 4200), Vector2(-5000, 1000), Vector2(-4200, -4000),
+        Vector2(-3000, -11000), Vector2(5500, -11000), Vector2(7500, -4000),
+        Vector2(7200, 2500), Vector2(4500, 4800), Vector2(-500, 4600)
+    ])
+    terre.color = Color(0.20, 0.34, 0.19)
+    add_child(terre)
+
+    var f = File.new()
+    if f.open(chemin_json, File.READ) != OK:
+        return
+    var json = JSON.parse(f.get_as_text())
+    f.close()
+    if json.error != OK or typeof(json.result) != TYPE_DICTIONARY:
+        return
+
+    var elements = json.result.get("elements", [])
+    var lat0 := -22.3015
+    var lon0 := 166.4410
+    var echelle := 1650000.0
+
+    for el in elements:
+        var geom = el.get("geometry", [])
+        if geom.size() < 2:
+            continue
+        var tags = el.get("tags", {})
+        var pts := PoolVector2Array()
+        for p in geom:
+            var x = (float(p["lon"]) - lon0) * echelle * cos(deg2rad(lat0))
+            var y = -(float(p["lat"]) - lat0) * echelle
+            pts.append(Vector2(x, y))
+
+        if tags.get("natural") == "coastline":
+            var plage = Line2D.new()
+            plage.points = pts
+            plage.width = 110.0
+            plage.default_color = Color(0.90, 0.82, 0.58)
+            add_child(plage)
+            var lagon = Line2D.new()
+            lagon.points = pts
+            lagon.width = 50.0
+            lagon.default_color = Color(0.08, 0.72, 0.82)
+            add_child(lagon)
+        elif tags.get("leisure") == "park" and pts.size() >= 3:
+            var parc = Polygon2D.new()
+            parc.polygon = pts
+            parc.color = Color(0.15, 0.44, 0.18)
+            add_child(parc)
+        elif tags.has("highway"):
+            for pt_r in pts:
+                points_routes.append(pt_r)
+            var bord = Line2D.new()
+            bord.points = pts
+            bord.width = 92.0 if tags["highway"] in ["primary", "secondary", "tertiary"] else 58.0
+            bord.default_color = Color(0.55, 0.56, 0.58)
+            add_child(bord)
+            var route = Line2D.new()
+            route.points = pts
+            route.width = 76.0 if tags["highway"] in ["primary", "secondary", "tertiary"] else 46.0
+            route.default_color = Color(0.20, 0.21, 0.24)
+            add_child(route)
+        elif tags.has("building") and pts.size() >= 3:
+            var ombre = Polygon2D.new()
+            var pts_o := PoolVector2Array()
+            for pt in pts:
+                pts_o.append(pt + Vector2(22, 22))
+            ombre.polygon = pts_o
+            ombre.color = Color(0.04, 0.06, 0.05, 0.55)
+            add_child(ombre)
+            var bat = StaticBody2D.new()
+            var poly = Polygon2D.new()
+            poly.polygon = pts
+            poly.color = Color(0.82, 0.55, 0.42)
+            bat.add_child(poly)
+            var toit = Polygon2D.new()
+            var pts_t := PoolVector2Array()
+            for pt in pts:
+                pts_t.append(pt + Vector2(-8, -8))
+            toit.polygon = pts_t
+            toit.color = Color(0.90, 0.65, 0.50)
+            bat.add_child(toit)
+            var col = CollisionPolygon2D.new()
+            col.polygon = pts
+            bat.add_child(col)
+            add_child(bat)
+
+    var riv = Line2D.new()
+    riv.points = PoolVector2Array([Vector2(-2500,-1800), Vector2(-600,-400), Vector2(300,150), Vector2(2200,1500)])
+    riv.width = 75.0
+    riv.default_color = Color(0.06, 0.58, 0.78)
+    add_child(riv)
+    for _t in range(180):
+        var arb = Polygon2D.new()
+        arb.position = Vector2(rand_range(-3200, 3500), rand_range(-4200, 3200))
+        arb.polygon = PoolVector2Array([Vector2(-24,-20), Vector2(24,-20), Vector2(28,22), Vector2(-28,22)])
+        arb.color = Color(0.08, 0.50, 0.14)
+        add_child(arb)
+
+=== FICHIER : /home/user/Caillou_Survival/scripts/Construction.gd ===
+extends Node2D
+
+var liste_structures := []
+
+func poser_structure(pos : Vector2, pos_joueur : Vector2, type_outil : int):
+    var bar = StaticBody2D.new()
+    bar.position = pos
+    bar.rotation = (pos - pos_joueur).angle() + PI / 2.0
+    var coul = Color(0.82, 0.52, 0.18)
+    var hp = 100
+    if type_outil == 2:
+        coul = Color(0.45, 0.52, 0.60)
+        hp = 260
+    elif type_outil == 3:
+        coul = Color(0.95, 0.90, 0.35)
+        hp = 80
+        var halo = Polygon2D.new()
+        halo.polygon = PoolVector2Array([Vector2(-190,-190), Vector2(190,-190), Vector2(190,190), Vector2(-190,190)])
+        halo.color = Color(1.0, 0.95, 0.6, 0.18)
+        bar.add_child(halo)
+    var vis = Polygon2D.new()
+    vis.polygon = PoolVector2Array([Vector2(-52,-13), Vector2(52,-13), Vector2(52,13), Vector2(-52,13)])
+    vis.color = coul
+    bar.add_child(vis)
+    var col = CollisionShape2D.new()
+    var sh = RectangleShape2D.new()
+    sh.extents = Vector2(52, 13)
+    col.shape = sh
+    bar.add_child(col)
+    bar.set_meta("hp", hp)
+    add_child(bar)
+    liste_structures.append(bar)
+
+=== FICHIER : /home/user/Caillou_Survival/scripts/InterfaceHUD.gd ===
+extends CanvasLayer
+
+var barre_pv : ColorRect
+var barre_energie : ColorRect
+var barre_essence : ColorRect
+var hud_label : Label
+var msg_label : Label
+var carte_panel : ColorRect
+var aide_panel : ColorRect
+var btn_aide : Button
+var btn_carte : Button
+
+func _ready():
+    var fond = ColorRect.new()
+    fond.color = Color(0.05, 0.08, 0.12, 0.84)
+    fond.rect_position = Vector2(12, 10)
+    fond.rect_size = Vector2(810, 122)
+    add_child(fond)
+    barre_pv = creer_jauge(Vector2(22, 18), 190, Color(0.90, 0.20, 0.22))
+    barre_energie = creer_jauge(Vector2(225, 18), 190, Color(0.95, 0.78, 0.18))
+    barre_essence = creer_jauge(Vector2(428, 18), 190, Color(0.20, 0.78, 0.95))
+    hud_label = Label.new()
+    hud_label.rect_position = Vector2(22, 42)
+    hud_label.add_color_override("font_color", Color(1, 0.96, 0.80))
+    add_child(hud_label)
+    msg_label = Label.new()
+    msg_label.rect_position = Vector2(22, 138)
+    msg_label.add_color_override("font_color", Color(0.35, 1.0, 0.65))
+    add_child(msg_label)
+    btn_aide = Button.new(); btn_aide.text = "⚙️ Commandes [H]"; btn_aide.focus_mode = Control.FOCUS_NONE; btn_aide.rect_position = Vector2(835, 14); btn_aide.rect_size = Vector2(165, 34); add_child(btn_aide)
+    btn_carte = Button.new(); btn_carte.text = "🗺️ Carte NC [M]"; btn_carte.focus_mode = Control.FOCUS_NONE; btn_carte.rect_position = Vector2(835, 54); btn_carte.rect_size = Vector2(165, 34); add_child(btn_carte)
+    var rbg = ColorRect.new(); rbg.color = Color(0.03, 0.14, 0.18, 0.85); rbg.rect_position = Vector2(835, 100); rbg.rect_size = Vector2(165, 165); add_child(rbg)
+    var rj = ColorRect.new(); rj.color = Color(0.2, 0.8, 1.0); rj.rect_position = Vector2(915, 180); rj.rect_size = Vector2(6, 6); add_child(rj)
+    creer_panneaux()
+
+func creer_jauge(pos : Vector2, w : float, coul : Color) -> ColorRect:
+    var bg = ColorRect.new(); bg.color = Color(0.15, 0.15, 0.18); bg.rect_position = pos; bg.rect_size = Vector2(w, 16); add_child(bg)
+    var bar = ColorRect.new(); bar.color = coul; bar.rect_position = pos; bar.rect_size = Vector2(w, 16); add_child(bar)
+    return bar
+
+func ajouter_ville(nom : String, pos : Vector2):
+    var l = Label.new(); l.text = nom; l.rect_position = pos; l.add_color_override("font_color", Color(1, 0.92, 0.5)); carte_panel.add_child(l)
+
+func creer_panneaux():
+    aide_panel = ColorRect.new(); aide_panel.color = Color(0.06, 0.09, 0.14, 0.96); aide_panel.rect_position = Vector2(190, 140); aide_panel.rect_size = Vector2(640, 340); aide_panel.visible = false
+    var txt = Label.new(); txt.rect_position = Vector2(24, 20)
+    txt.text = "⚙️ COMMANDES — CAILLOU SURVIVAL\n\n🏃 [ZQSD] Bouger | ⚡ [Maj] Sprint | 🔫 [Clic D / Espace] Tirer | 🔄 [R] Recharger | 🔀 [Tab] Armes\n📦 [E] Fouiller | 🏠 [V] Bâtiment | 🥫 [C] Vivres | 🚙 [F] Véhicule | ⛽ [T] Plein | 🤝 [G] Recruter\n🛠️ [Clic G] Construire (1: Bois | 2: Tôle | 3: Projecteur) | 💾 [F5/F9] Sauvegarde | 🗺️ [M] Carte NC"
+    aide_panel.add_child(txt); add_child(aide_panel)
+    carte_panel = ColorRect.new(); carte_panel.color = Color(0.04, 0.24, 0.36, 0.95); carte_panel.rect_position = Vector2(160, 120); carte_panel.rect_size = Vector2(700, 440); carte_panel.visible = false
+    var gt = Polygon2D.new(); gt.polygon = PoolVector2Array([Vector2(140,110), Vector2(185,95), Vector2(360,210), Vector2(520,315), Vector2(500,345), Vector2(320,245), Vector2(130,135)]); gt.color = Color(0.24, 0.58, 0.30); carte_panel.add_child(gt)
+    ajouter_ville("📍 Bélep", Vector2(75, 42)); ajouter_ville("📍 Koumac", Vector2(145, 88)); ajouter_ville("📍 Koné / Pouembout", Vector2(220, 160)); ajouter_ville("📍 Poindimié", Vector2(315, 155)); ajouter_ville("📍 Bourail", Vector2(305, 238)); ajouter_ville("📍 La Foa", Vector2(382, 272)); ajouter_ville("📍 Dumbéa / Païta", Vector2(432, 302)); ajouter_ville("📍 Nouméa (QG)", Vector2(465, 336)); ajouter_ville("📍 Île des Pins", Vector2(538, 396)); ajouter_ville("📍 Ouvéa", Vector2(448, 112)); ajouter_ville("📍 Lifou", Vector2(515, 160)); ajouter_ville("📍 Maré", Vector2(582, 222))
+    add_child(carte_panel)
+
+func maj_texte(pv : float, en : float, ess : float, est_nuit : bool, vague : int, bois : int, metal : int, bidons : int, vivres : int, arme_nom : String, ch : int, res : int, nb_al : int, veh_nom : String):
+    barre_pv.rect_size.x = 190.0 * clamp(pv / 100.0, 0.0, 1.0)
+    barre_energie.rect_size.x = 190.0 * clamp(en / 100.0, 0.0, 1.0)
+    barre_essence.rect_size.x = 190.0 * clamp(ess / 100.0, 0.0, 1.0)
+    var moment = "🌙 NUIT — VAGUE " + str(vague) if est_nuit else "☀️ JOUR — VAGUE " + str(vague)
+    var auto_txt = "🚙 " + veh_nom + " (" + str(int(ess)) + "%)" if veh_nom != "" else "🏃 À pied ([F] Véhicule)"
+    hud_label.text = "❤️ PV: " + str(int(pv)) + " | ⚡ Énergie: " + str(int(en)) + " | ⛽ Essence: " + str(int(ess)) + "% | " + moment + "\n🔫 " + arme_nom + " (" + str(ch) + " | Rés: " + str(res) + ") [Tab/R] | 🤝 Escouade: " + str(nb_al) + " | " + auto_txt + "\n🪵 Bois: " + str(bois) + " | 🔩 Métal: " + str(metal) + " | 🛢️ Bidons: " + str(bidons) + " | 🥫 Vivres: " + str(vivres) + " | [V] Bâtiment [E] Fouiller [T] Plein"
+
+=== FICHIER : /home/user/Caillou_Survival/scripts/Joueur.gd ===
+extends KinematicBody2D
+
+var corps_visuel : Node2D
+var lampe : Polygon2D
+var cam : Camera2D
+var speed := 340.0
+var pv := 100.0
+var pv_max := 100.0
+var energie := 100.0
+var energie_max := 100.0
+var en_vehicule := false
+var vehicule_ref : Node2D = null
+
+func _ready():
+    lampe = Polygon2D.new()
+    lampe.polygon = PoolVector2Array([Vector2(14,-8), Vector2(440,-160), Vector2(440,160), Vector2(14,8)])
+    lampe.color = Color(1.0, 0.95, 0.65, 0.26)
+    lampe.visible = false
+    add_child(lampe)
+    corps_visuel = Node2D.new()
+    var veste = Polygon2D.new()
+    veste.polygon = PoolVector2Array([Vector2(-10,-18), Vector2(10,-18), Vector2(12,18), Vector2(-10,18)])
+    veste.color = Color(0.18, 0.45, 0.78)
+    corps_visuel.add_child(veste)
+    var tete = Polygon2D.new()
+    tete.polygon = PoolVector2Array([Vector2(-8,-9), Vector2(10,-9), Vector2(10,9), Vector2(-8,9)])
+    tete.color = Color(0.92, 0.76, 0.62)
+    corps_visuel.add_child(tete)
+    add_child(corps_visuel)
+    var col = CollisionShape2D.new()
+    var sh = CircleShape2D.new()
+    sh.radius = 16.0
+    col.shape = sh
+    add_child(col)
+    cam = Camera2D.new()
+    cam.current = true
+    cam.zoom = Vector2(0.85, 0.85)
+    add_child(cam)
+
+func _physics_process(delta):
+    if pv <= 0:
+        return
+    if not en_vehicule:
+        corps_visuel.look_at(get_global_mouse_position())
+        lampe.look_at(get_global_mouse_position())
+    var dir := Vector2.ZERO
+    if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D): dir.x += 1
+    if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_Q): dir.x -= 1
+    if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S): dir.y += 1
+    if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z): dir.y -= 1
+    if en_vehicule and vehicule_ref != null:
+        var v_act = vehicule_ref.get_meta("vit")
+        if dir.length() > 0 and v_act > 0.0:
+            vehicule_ref.rotation = lerp_angle(vehicule_ref.rotation, dir.angle(), 7.0 * delta)
+            move_and_slide(Vector2(cos(vehicule_ref.rotation), sin(vehicule_ref.rotation)) * v_act)
+            vehicule_ref.position = position
+    elif dir.length() > 0:
+        var mult = 1.65 if (Input.is_key_pressed(KEY_SHIFT) and energie > 5.0) else 1.0
+        if mult > 1.0: energie = max(0.0, energie - 28.0 * delta)
+        else: energie = min(energie_max, energie + 15.0 * delta)
+        move_and_slide(dir.normalized() * speed * mult)
+
+=== FICHIER : /home/user/Caillou_Survival/scripts/Main.gd ===
+extends Node2D
+
+const CarteScript = preload("res://scripts/CarteNC.gd")
+const JoueurScript = preload("res://scripts/Joueur.gd")
+const ConstrScript = preload("res://scripts/Construction.gd")
+const HudScript = preload("res://scripts/InterfaceHUD.gd")
+const ArmesScript = preload("res://scripts/Armes.gd")
+const VehiculesScript = preload("res://scripts/Vehicules.gd")
+const BatimentsScript = preload("res://scripts/Batiments.gd")
+const PopScript = preload("res://scripts/Population.gd")
+const MondeScript = preload("res://scripts/MondeVivant.gd")
+const AudioScript = preload("res://scripts/Audio.gd")
+
+var carte : Node2D
+var joueur : KinematicBody2D
+var constr : Node2D
+var hud : CanvasLayer
+var armes : Node2D
+var veh : Node2D
+var bat : Node2D
+var pop : Node2D
+var monde : Node2D
+var audio : Node
+var nuit_overlay : CanvasModulate
+
+var bois = 140
+var metal = 60
+var bidons = 2
+var vivres = 5
+var vague = 1
+var est_nuit = false
+var outil = 1
+var temps_cycle = 0.0
+var spawn_timer = 0.0
+var caisses = []
+var projectiles = []
+
+func _ready():
+    randomize()
+    carte = CarteScript.new(); add_child(carte); carte.construire_carte("res://carte_noumea.json")
+    constr = ConstrScript.new(); add_child(constr)
+    armes = ArmesScript.new(); add_child(armes)
+    veh = VehiculesScript.new(); add_child(veh); veh.generer_flotte_et_stations()
+    bat = BatimentsScript.new(); add_child(bat)
+    pop = PopScript.new(); add_child(pop); pop.peupler()
+    monde = MondeScript.new(); add_child(monde); monde.initialiser_trafic(carte.points_routes)
+    audio = AudioScript.new(); add_child(audio)
+    joueur = JoueurScript.new(); add_child(joueur)
+    nuit_overlay = CanvasModulate.new(); add_child(nuit_overlay)
+    hud = HudScript.new(); add_child(hud)
+    hud.btn_aide.connect("pressed", self, "_toggle_aide")
+    hud.btn_carte.connect("pressed", self, "_toggle_carte")
+    generer_caisses(120)
+    hud.msg_label.text = "🌴 " + monde.mission_titre
+
+func _toggle_aide():
+    hud.aide_panel.visible = not hud.aide_panel.visible
+    hud.carte_panel.visible = false
+
+func _toggle_carte():
+    hud.carte_panel.visible = not hud.carte_panel.visible
+    hud.aide_panel.visible = false
+
+func generer_caisses(nb : int):
+    for i in range(nb):
+        var c = Node2D.new()
+        c.position = Vector2(75, 55) if i == 0 else Vector2(rand_range(-2800, 3200), rand_range(-4500, 2800))
+        var vis = Polygon2D.new()
+        vis.polygon = PoolVector2Array([Vector2(-15,-15), Vector2(15,-15), Vector2(15,15), Vector2(-15,15)])
+        var t = i % 5
+        vis.color = [Color(0.88,0.62,0.20), Color(0.55,0.68,0.78), Color(0.20,0.88,0.35), Color(0.95,0.88,0.15), Color(0.90,0.30,0.25)][t]
+        c.add_child(vis); c.set_meta("type", t); add_child(c); caisses.append(c)
+
+func _physics_process(delta):
+    if joueur.pv <= 0:
+        hud.msg_label.text = "💀 TU ES TOMBÉ ! Appuie sur [F9] pour charger."
+        return
+    temps_cycle += delta
+    if temps_cycle >= 180.0:
+        temps_cycle = 0.0; est_nuit = not est_nuit; joueur.lampe.visible = est_nuit
+        nuit_overlay.color = Color(0.14, 0.18, 0.30) if est_nuit else Color(1, 1, 1)
+        if not est_nuit: vague += 1
+    if joueur.en_vehicule and joueur.vehicule_ref != null:
+        var ess = joueur.vehicule_ref.get_meta("essence")
+        if ess <= 0.0:
+            joueur.vehicule_ref.set_meta("vit", 0.0)
+            hud.msg_label.text = "⛽ PANNE SÈCHE ! Appuie sur [T] avec un bidon ou à la station !"
+        else:
+            joueur.vehicule_ref.set_meta("vit", joueur.vehicule_ref.get_meta("vit_max"))
+            if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_DOWN):
+                joueur.vehicule_ref.set_meta("essence", max(0.0, ess - 4.0 * delta))
+    if armes.cooldown > 0: armes.cooldown -= delta
+    if Input.is_key_pressed(KEY_SPACE) and armes.cooldown <= 0 and not hud.aide_panel.visible and not hud.carte_panel.visible:
+        var err = armes.tirer(joueur.position, (get_global_mouse_position() - joueur.position).normalized(), self, projectiles)
+        if err == "": audio.p_tir.play()
+        else: hud.msg_label.text = err
+    if est_nuit:
+        spawn_timer -= delta
+        if spawn_timer <= 0:
+            spawn_timer = max(1.2, 4.0 - vague * 0.3)
+            pop.spawn_ennemi(joueur.position, vague)
+    var gain = monde.maj_trafic_et_mission(delta, joueur.position, hud)
+    if gain > 0:
+        bois += gain
+        metal += gain / 2
+        audio.p_ok.play()
+    monde.maj_radar(hud, joueur.position, pop.allies, veh.vehicules)
+    gerer_combat(delta)
+    var nb_al = 0
+    for a in pop.allies:
+        var cd_a = a.get_meta("cd") - delta; a.set_meta("cd", cd_a)
+        if a.get_meta("recrute"):
+            nb_al += 1
+            if joueur.en_vehicule and joueur.vehicule_ref != null and nb_al < joueur.vehicule_ref.get_meta("places"):
+                a.visible = false; a.position = joueur.position
+            else:
+                a.visible = true
+                if a.position.distance_to(joueur.position) > 110.0:
+                    a.look_at(joueur.position); a.move_and_slide((joueur.position - a.position).normalized() * 340.0)
+            for en_d in pop.ennemis:
+                if a.visible and a.position.distance_to(en_d.position) < 420.0 and cd_a <= 0:
+                    a.set_meta("cd", 0.65); a.look_at(en_d.position)
+                    armes.creer_balle(a.position, (en_d.position - a.position).normalized(), 1.2, 30, Color(0.3, 1.0, 0.5), self, projectiles)
+                    break
+    var ess_act = joueur.vehicule_ref.get_meta("essence") if (joueur.en_vehicule and joueur.vehicule_ref != null) else 100.0
+    var nom_v = joueur.vehicule_ref.get_meta("nom") if (joueur.en_vehicule and joueur.vehicule_ref != null) else ""
+    hud.maj_texte(joueur.pv, joueur.energie, ess_act, est_nuit, vague, bois, metal, bidons, vivres, armes.noms[armes.arme_idx], armes.chargeurs[armes.arme_idx], armes.reserve, nb_al, nom_v)
+
+func gerer_combat(delta):
+    for i in range(projectiles.size() - 1, -1, -1):
+        var p = projectiles[i]; p.position += p.get_meta("dir") * 980.0 * delta; var v = p.get_meta("vie") - delta; p.set_meta("vie", v); var hit = false
+        var msg_e = veh.verifier_explosion_pompe(p.position, pop.ennemis, joueur)
+        if msg_e != "": hud.msg_label.text = msg_e; audio.p_boom.play(); hit = true
+        for j in range(pop.ennemis.size() - 1, -1, -1):
+            var en = pop.ennemis[j]
+            if p.position.distance_to(en.position) < 26.0:
+                var hp = en.get_meta("hp") - p.get_meta("degats"); en.set_meta("hp", hp); hit = true
+                if hp <= 0:
+                    en.queue_free()
+                    pop.ennemis.remove(j)
+                    bois += 6
+                    metal += 3
+                    armes.reserve += 5
+                break
+        if v <= 0 or hit:
+            p.queue_free()
+            projectiles.remove(i)
+    for k in range(pop.ennemis.size() - 1, -1, -1):
+        var en2 = pop.ennemis[k]; var cd = en2.get_meta("cd") - delta; en2.set_meta("cd", cd); en2.look_at(joueur.position)
+        en2.move_and_slide((joueur.position - en2.position).normalized() * (165.0 + vague * 10.0))
+        if joueur.en_vehicule and en2.position.distance_to(joueur.position) < 55.0:
+            en2.queue_free()
+            pop.ennemis.remove(k)
+            bois += 4
+            continue
+        if not joueur.en_vehicule and en2.position.distance_to(joueur.position) < 34.0 and cd <= 0:
+            en2.set_meta("cd", 1.0)
+            joueur.pv = max(0.0, joueur.pv - 12.0)
+
+func _unhandled_input(event):
+    if event is InputEventMouseButton and event.pressed:
+        if event.button_index == BUTTON_LEFT and not hud.carte_panel.visible and not hud.aide_panel.visible and not joueur.en_vehicule:
+            if outil == 1 and bois >= 10:
+                bois -= 10
+                constr.poser_structure(get_global_mouse_position(), joueur.position, 1)
+            elif outil == 2 and bois >= 20 and metal >= 10:
+                bois -= 20
+                metal -= 10
+                constr.poser_structure(get_global_mouse_position(), joueur.position, 2)
+            elif outil == 3 and bois >= 15 and metal >= 15:
+                bois -= 15
+                metal -= 15
+                constr.poser_structure(get_global_mouse_position(), joueur.position, 3)
+        elif event.button_index == BUTTON_RIGHT and armes.cooldown <= 0 and not hud.carte_panel.visible and not hud.aide_panel.visible:
+            var err = armes.tirer(joueur.position, (get_global_mouse_position() - joueur.position).normalized(), self, projectiles)
+            if err == "": audio.p_tir.play()
+            else: hud.msg_label.text = err
+        elif event.button_index == BUTTON_WHEEL_UP: joueur.cam.zoom *= 0.85
+        elif event.button_index == BUTTON_WHEEL_DOWN: joueur.cam.zoom *= 1.15
+    elif event is InputEventKey and event.pressed:
+        if event.scancode == KEY_H or event.scancode == KEY_ESCAPE: _toggle_aide()
+        elif event.scancode == KEY_M: _toggle_carte()
+        elif event.scancode == KEY_TAB: hud.msg_label.text = armes.changer_arme()
+        elif event.scancode == KEY_V and not joueur.en_vehicule: hud.msg_label.text = bat.basculer(joueur)
+        elif event.scancode == KEY_C and vivres > 0:
+            vivres -= 1
+            joueur.pv = min(100.0, joueur.pv + 25.0)
+            joueur.energie = 100.0
+            audio.p_ok.play()
+            hud.msg_label.text = "🥫 Vivres consommés !"
+        elif event.scancode == KEY_E:
+            for i in range(caisses.size() - 1, -1, -1):
+                if joueur.position.distance_to(caisses[i].position) < 95.0:
+                    var t = caisses[i].get_meta("type"); caisses[i].queue_free(); caisses.remove(i)
+                    if t == 0: bois += 25
+                    elif t == 1: metal += 20
+                    elif t == 2: joueur.pv = min(100.0, joueur.pv + 30.0)
+                    elif t == 3: armes.reserve += 35
+                    else:
+                        bidons += 1
+                        vivres += 2
+                    audio.p_ok.play(); hud.msg_label.text = "📦 Caisse fouillée !"; break
+        elif event.scancode == KEY_T:
+            var rp = veh.faire_le_plein(joueur.position, joueur.vehicule_ref, bidons); bidons = rp["bidons"]; hud.msg_label.text = rp["msg"]
+            if rp["ok"]: audio.p_ok.play()
+        elif event.scancode == KEY_R:
+            hud.msg_label.text = armes.recharger()
+            audio.p_ok.play()
+        elif event.scancode == KEY_F:
+            if joueur.en_vehicule:
+                joueur.en_vehicule = false
+                joueur.corps_visuel.visible = true
+                joueur.position += Vector2(0,48)
+                joueur.vehicule_ref = null
+            else:
+                for v in veh.vehicules:
+                    if joueur.position.distance_to(v.position) < 110.0:
+                        joueur.en_vehicule = true
+                        joueur.vehicule_ref = v
+                        joueur.corps_visuel.visible = false
+                        joueur.position = v.position
+                        hud.msg_label.text = "🚙 " + v.get_meta("nom")
+                        break
+        elif event.scancode == KEY_G:
+            for a in pop.allies:
+                if not a.get_meta("recrute") and joueur.position.distance_to(a.position) < 130.0: a.set_meta("recrute", true); audio.p_ok.play(); hud.msg_label.text = "🤝 Survivant recruté !"; break
+        elif event.scancode == KEY_F5:
+            var f = File.new(); f.open("user://save_caillou.json", File.WRITE); f.store_string(to_json({"x": joueur.position.x, "y": joueur.position.y, "bois": bois, "metal": metal, "pv": joueur.pv, "vague": vague})); f.close(); audio.p_ok.play(); hud.msg_label.text = "💾 Sauvegardé !"
+        elif event.scancode == KEY_F9:
+            var f2 = File.new()
+            if f2.open("user://save_caillou.json", File.READ) == OK:
+                var d = parse_json(f2.get_as_text()); f2.close(); joueur.position = Vector2(d["x"], d["y"]); bois = d["bois"]; metal = d["metal"]; joueur.pv = d["pv"]; vague = d["vague"]; audio.p_ok.play(); hud.msg_label.text = "📂 Chargé !"
+        elif event.scancode == KEY_1: outil = 1
+        elif event.scancode == KEY_2: outil = 2
+        elif event.scancode == KEY_3: outil = 3
+
+=== FICHIER : /home/user/Caillou_Survival/scripts/MondeVivant.gd ===
+extends Node2D
+
+var trafic_autos := []
+var mission_titre := "Mission 1 : Rallie le point jaune (Anse Vata) !"
+var mission_cible := Vector2(650, -480)
+var mission_num := 1
+var points_radar := []
+var reseau_routes := []
+
+func initialiser_trafic(pts_routes : Array):
+    reseau_routes = pts_routes
+    for i in range(16):
+        var v = Node2D.new()
+        var p_dep = reseau_routes[randi() % reseau_routes.size()] if reseau_routes.size() > 0 else Vector2(rand_range(-1500, 1500), rand_range(-1500, 1500))
+        v.position = p_dep
+        var car = Polygon2D.new()
+        car.polygon = PoolVector2Array([Vector2(-38,-18), Vector2(38,-18), Vector2(38,18), Vector2(-38,18)])
+        car.color = [Color(0.85,0.85,0.88), Color(0.2,0.4,0.7), Color(0.7,0.2,0.2), Color(0.2,0.2,0.22)][i % 4]
+        v.add_child(car)
+        v.set_meta("cible", p_dep)
+        add_child(v)
+        trafic_autos.append(v)
+
+func maj_trafic_et_mission(delta : float, pos_joueur : Vector2, hud : CanvasLayer) -> int:
+    for v in trafic_autos:
+        var cible = v.get_meta("cible")
+        if v.position.distance_to(cible) < 35.0 and reseau_routes.size() > 0:
+            var prochains = []
+            for pt in reseau_routes:
+                var d = v.position.distance_to(pt)
+                if d > 80.0 and d < 450.0:
+                    prochains.append(pt)
+            if prochains.size() > 0:
+                cible = prochains[randi() % prochains.size()]
+            else:
+                cible = reseau_routes[randi() % reseau_routes.size()]
+                v.position = cible
+            v.set_meta("cible", cible)
+        var dir = (cible - v.position).normalized()
+        v.rotation = dir.angle()
+        v.position += dir * 230.0 * delta
+
+    var recompense := 0
+    if pos_joueur.distance_to(mission_cible) < 120.0:
+        recompense = 50 * mission_num
+        mission_num += 1
+        var lieux = [
+            {"t": "Mission 2 : Ravitaillement Baie des Citrons !", "p": Vector2(-780, -320)},
+            {"t": "Mission 3 : Col du Ouen Toro !", "p": Vector2(1150, 680)},
+            {"t": "Mission 4 : Quartier Latin !", "p": Vector2(-350, -1450)},
+            {"t": "Mission 5 : Route de Dumbéa !", "p": Vector2(1600, -1200)}
+        ]
+        var idx = (mission_num - 2) % lieux.size()
+        mission_titre = lieux[idx]["t"]
+        mission_cible = lieux[idx]["p"]
+        hud.msg_label.text = "🏆 MISSION RÉUSSIE ! +" + str(recompense) + " Bois & Métal !"
+    return recompense
+
+func maj_radar(hud : CanvasLayer, pos_j : Vector2, allies : Array, vehicules : Array):
+    for p in points_radar:
+        p.queue_free()
+    points_radar.clear()
+    var centre = Vector2(917, 182)
+    var ech = 0.035
+    ajouter_blip(hud, centre + (mission_cible - pos_j) * ech, Color(1.0, 0.9, 0.1), 6)
+    for a in allies:
+        ajouter_blip(hud, centre + (a.position - pos_j) * ech, Color(0.2, 1.0, 0.4), 4)
+    for v in vehicules:
+        ajouter_blip(hud, centre + (v.position - pos_j) * ech, Color(0.3, 0.7, 1.0), 4)
+
+func ajouter_blip(hud : CanvasLayer, pos : Vector2, coul : Color, taille : int):
+    if pos.x < 838 or pos.x > 996 or pos.y < 103 or pos.y > 261:
+        return
+    var b = ColorRect.new()
+    b.color = coul
+    b.rect_position = pos
+    b.rect_size = Vector2(taille, taille)
+    hud.add_child(b)
+    points_radar.append(b)
+
+=== FICHIER : /home/user/Caillou_Survival/scripts/Population.gd ===
+extends Node2D
+
+var allies := []
+var ennemis := []
+
+func creer_humain(coul : Color) -> Node2D:
+    var corps = Node2D.new()
+    var ep = Polygon2D.new()
+    ep.polygon = PoolVector2Array([Vector2(-10,-17), Vector2(10,-17), Vector2(11,17), Vector2(-10,17)])
+    ep.color = coul
+    corps.add_child(ep)
+    var tete = Polygon2D.new()
+    tete.polygon = PoolVector2Array([Vector2(-7,-8), Vector2(9,-8), Vector2(9,8), Vector2(-7,8)])
+    tete.color = Color(0.92, 0.76, 0.62)
+    corps.add_child(tete)
+    return corps
+
+func peupler():
+    for j in range(14):
+        var a = KinematicBody2D.new()
+        a.position = Vector2(-130 + j * 45, 90) if j < 2 else Vector2(rand_range(-1600, 1800), rand_range(-2200, 1600))
+        a.add_child(creer_humain(Color(0.18, 0.75, 0.38)))
+        var col = CollisionShape2D.new()
+        var sh = CircleShape2D.new()
+        sh.radius = 15.0
+        col.shape = sh
+        a.add_child(col)
+        a.set_meta("recrute", false)
+        a.set_meta("cd", 0.0)
+        a.set_meta("dir", Vector2(1, 0))
+        add_child(a)
+        allies.append(a)
+
+func _physics_process(_delta):
+    for a in allies:
+        if !a.get_meta("recrute"):
+            var dir = a.get_meta("dir")
+            if randf() < 0.02:
+                dir = Vector2(rand_range(-1, 1), rand_range(-1, 1)).normalized()
+                a.set_meta("dir", dir)
+            a.look_at(a.position + dir)
+            a.move_and_slide(dir * 95.0)
+
+func spawn_ennemi(pos_joueur : Vector2, vague : int):
+    var en = KinematicBody2D.new()
+    var ang = rand_range(0, TAU)
+    en.position = pos_joueur + Vector2(cos(ang), sin(ang)) * 900.0
+    en.add_child(creer_humain(Color(0.88, 0.16, 0.16)))
+    var col = CollisionShape2D.new()
+    var sh = CircleShape2D.new()
+    sh.radius = 15.0
+    col.shape = sh
+    en.add_child(col)
+    en.set_meta("hp", 65 + vague * 15)
+    en.set_meta("cd", 0.0)
+    add_child(en)
+    ennemis.append(en)
+
+=== FICHIER : /home/user/Caillou_Survival/scripts/Vehicules.gd ===
+extends Node2D
+
+var vehicules := []
+var pompes := []
+var fumees := []
+var herses := []
+
+func ajouter_veh(nom : String, places : int, vit : float, coul : Color, w : float, h : float, pos : Vector2):
+    var v = Node2D.new()
+    v.position = pos
+    var car = Polygon2D.new()
+    car.polygon = PoolVector2Array([Vector2(-w,-h), Vector2(w,-h), Vector2(w,h), Vector2(-w,h)])
+    car.color = coul
+    v.add_child(car)
+    v.set_meta("nom", nom)
+    v.set_meta("places", places)
+    v.set_meta("vit", vit)
+    v.set_meta("vit_max", vit)
+    v.set_meta("essence", 100.0)
+    add_child(v)
+    vehicules.append(v)
+
+func generer_flotte_et_stations():
+    ajouter_veh("Pick-up 4x4", 8, 760.0, Color(0.92,0.92,0.95), 46, 24, Vector2(140, -110))
+    ajouter_veh("Minibus Escouade", 12, 650.0, Color(0.25,0.45,0.75), 58, 26, Vector2(260, -110))
+    ajouter_veh("Moto Cross", 2, 940.0, Color(0.90,0.28,0.15), 28, 12, Vector2(80, -160))
+    ajouter_veh("Bateau Hors-Bord", 6, 820.0, Color(0.95,0.95,1.0), 52, 20, Vector2(-320, 260))
+    ajouter_veh("Hélicoptère", 5, 980.0, Color(0.25,0.28,0.32), 48, 18, Vector2(320, -240))
+
+    var pos_stations = [Vector2(-240, -240), Vector2(850, -650), Vector2(-950, 720), Vector2(1450, 1100)]
+    for sp in pos_stations:
+        var dalle = Polygon2D.new()
+        dalle.position = sp
+        dalle.polygon = PoolVector2Array([Vector2(-90,-60), Vector2(90,-60), Vector2(90,60), Vector2(-90,60)])
+        dalle.color = Color(0.32, 0.34, 0.38)
+        add_child(dalle)
+        for dx in [-35, 35]:
+            var pompe = Node2D.new()
+            pompe.position = sp + Vector2(dx, 0)
+            var vis = Polygon2D.new()
+            vis.polygon = PoolVector2Array([Vector2(-12,-12), Vector2(12,-12), Vector2(12,12), Vector2(-12,12)])
+            vis.color = Color(0.92, 0.22, 0.18)
+            pompe.add_child(vis)
+            pompe.set_meta("intacte", true)
+            add_child(pompe)
+            pompes.append(pompe)
+
+func verifier_explosion_pompe(pos_balle : Vector2, ennemis : Array, joueur : KinematicBody2D) -> String:
+    for p in pompes:
+        if p.get_meta("intacte") and pos_balle.distance_to(p.position) < 28.0:
+            p.set_meta("intacte", false)
+            p.get_child(0).color = Color(0.12, 0.12, 0.12)
+            for j in range(ennemis.size() - 1, -1, -1):
+                if ennemis[j].position.distance_to(p.position) < 260.0:
+                    ennemis[j].queue_free()
+                    ennemis.remove(j)
+            if joueur.position.distance_to(p.position) < 220.0:
+                joueur.pv = max(0.0, joueur.pv - 40.0)
+            for _f in range(14):
+                var fum = Polygon2D.new()
+                fum.polygon = PoolVector2Array([Vector2(-35,-25), Vector2(35,-25), Vector2(35,25), Vector2(-35,25)])
+                fum.color = Color(0.08, 0.08, 0.08, 0.65)
+                fum.position = p.position + Vector2(rand_range(-70, 70), rand_range(-70, 70))
+                add_child(fum)
+                fumees.append(fum)
+            return "💥 EXPLOSION DE LA POMPE À ESSENCE ! Fumée noire et dégâts de zone !"
+    return ""
+
+func faire_le_plein(pos_joueur : Vector2, vehicule_actuel : Node2D, bidons : int) -> Dictionary:
+    if vehicule_actuel == null:
+        return {"ok": false, "bidons": bidons, "msg": "⛽ Monte d'abord dans un véhicule [F] pour faire le plein."}
+    for p in pompes:
+        if p.get_meta("intacte") and pos_joueur.distance_to(p.position) < 150.0:
+            vehicule_actuel.set_meta("essence", 100.0)
+            return {"ok": true, "bidons": bidons, "msg": "⛽ Réservoir rempli à 100 % à la station-service !"}
+    if bidons > 0:
+        vehicule_actuel.set_meta("essence", min(100.0, vehicule_actuel.get_meta("essence") + 50.0))
+        return {"ok": true, "bidons": bidons - 1, "msg": "🛢️ Bidon utilisé : +50 % d'essence !"}
+    return {"ok": false, "bidons": bidons, "msg": "⛽ Approche d'une pompe rouge ou trouve un bidon [E] pour faire le plein [T]."}
