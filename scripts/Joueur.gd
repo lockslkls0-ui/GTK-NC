@@ -43,6 +43,8 @@ var energie_max := 100.0
 var en_vehicule := false
 var dir_mobile := Vector2.ZERO
 var vehicule_ref : Node2D = null
+var remorque_bateau : Node2D = null
+var pilote_auto := false
 
 func _ready():
     lampe = Polygon2D.new(); lampe.polygon = PoolVector2Array([Vector2(0,-2), Vector2(4,-2), Vector2(4,2), Vector2(0,2)]); lampe.color = Color(1,1,1,0); lampe.visible = false
@@ -113,6 +115,8 @@ func _physics_process(delta):
         if not en_vehicule: corps_visuel.rotation = dir.angle()
     if en_vehicule and vehicule_ref != null:
         var v_act = vehicule_ref.get_meta("vit")
+        if pilote_auto and dir.length() == 0:
+            dir = Vector2(cos(vehicule_ref.rotation), sin(vehicule_ref.rotation))
         if dir.length() > 0 and v_act > 0.0:
             vehicule_ref.rotation = lerp_angle(vehicule_ref.rotation, dir.angle(), 7.0 * delta)
             var carte = get_parent().get("carte")
@@ -133,6 +137,10 @@ func _physics_process(delta):
             v_eff = v_act * _mult_sol
             move_and_slide(fwd * v_eff)
             vehicule_ref.position = position
+            if remorque_bateau != null and is_instance_valid(remorque_bateau):
+                var cible_rem := position - fwd * 86.0
+                remorque_bateau.rotation = lerp_angle(remorque_bateau.rotation, (position - remorque_bateau.position).angle(), 6.0 * delta)
+                remorque_bateau.position = cible_rem
     elif dir.length() > 0:
         var mult = 1.65 if (Input.is_key_pressed(KEY_SHIFT) and energie > 5.0) else 1.0
         if mult > 1.0: energie = max(0.0, energie - 28.0 * delta)

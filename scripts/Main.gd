@@ -10,6 +10,8 @@ var journal_missions = null
 var menu_pause = null
 const TactileScript = preload("res://ui/ControlesTactiles.gd")
 const BarreArmesScript = preload("res://ui/BarreArmesEtIcones.gd")
+const TropheesScript = preload("res://monde/TropheesNC.gd")
+var trophees_ui = null
 const BrumeScript = preload("res://monde/BrouillardDecouverte.gd")
 const MeteoScript = preload("res://monde/MeteoAmbianceNC.gd"); const AmbSonScript = preload("res://monde/AmbianceSonoreNC.gd")
 var menu_accueil = null
@@ -476,6 +478,20 @@ func _input(event):
 				if not trouve_o: hud.flash_msg("ℹ️ Approche-toi d'un magasin, station, dispensaire ou gendarmerie (< 30m) puis appuie sur [O].")
 			KEY_J:
 				if journal_missions != null: journal_missions.basculer()
+			KEY_H:
+				if trophees_ui != null: trophees_ui.basculer()
+			KEY_I:
+				if joueur.en_vehicule:
+					joueur.pilote_auto = not joueur.pilote_auto
+					hud.flash_msg("🧭 Pilote automatique : " + ("ACTIVÉ [I]" if joueur.pilote_auto else "DÉSACTIVÉ"))
+			KEY_B:
+				if joueur.en_vehicule and joueur.vehicule_ref != null:
+					if joueur.remorque_bateau != null:
+						joueur.remorque_bateau = null; hud.flash_msg("⚓ Bateau mis à l'eau / remorque détachée !")
+					else:
+						for vb in veh.vehicules:
+							if vb != joueur.vehicule_ref and ("Bateau" in str(vb.get_meta("nom")) or "Vedette" in str(vb.get_meta("nom"))) and vb.position.distance_to(joueur.position) < 220.0:
+								joueur.remorque_bateau = vb; hud.flash_msg("🚤 Remorque porte-bateau attelée ! ([B] pour mettre à l'eau)"); break
 			KEY_N:
 				if geo != null: geo.basculer_panneau()
 			KEY_P:
