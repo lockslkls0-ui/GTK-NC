@@ -285,7 +285,7 @@ func _process(delta):
     var sc_com = clamp(z_act * 0.85, 1.4, 24.0)
     for lc in labels_communes:
         lc.rect_scale = Vector2(sc_com, sc_com)
-    if j.position.distance_to(dernier_pos_maj) > 140.0 or abs(z_act - dernier_zoom_maj) > 0.15:
+    if j.position.distance_to(dernier_pos_maj) > 420.0 or abs(z_act - dernier_zoom_maj) > 0.15:
         dernier_pos_maj = j.position
         dernier_zoom_maj = z_act
         var cle_s := str(int(floor(j.position.x / 1800.0))) + "_" + str(int(floor(j.position.y / 1800.0)))
@@ -312,7 +312,7 @@ func _process(delta):
                         var a := Array(rb)
                         if a.size() < 2: continue
                         var ctr : Vector2 = a.pop_front(); var dem : Vector2 = a.pop_front()
-                        if ctr.distance_to(j.position) < 950.0:
+                        if ctr.distance_to(j.position) < 520.0 and corps_collisions_actifs.size() < 55:
                             var sb = StaticBody2D.new(); sb.position = ctr; sb.collision_layer = 2; sb.collision_mask = 1
                             var cs = CollisionShape2D.new(); var sh = RectangleShape2D.new()
                             sh.extents = Vector2(max(dem.x, 8.0), max(dem.y, 8.0))

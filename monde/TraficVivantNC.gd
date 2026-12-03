@@ -17,7 +17,7 @@ func initialiser(_routes_src : Array):
     for ia in range(na):
         if f.get_position() + 12 > f.get_len(): break
         var ap := Vector2(f.get_float(), f.get_float()); var ar : float = f.get_float()
-        if ia % 2 == 0 and arbres_locaux.size() < 12000:
+        if ia % 16 == 0 and arbres_locaux.size() < 20000:
             arbres_locaux.append({"pos": ap, "r": clamp(ar, 11.0, 20.0), "pv": 3})
     f.close()
 

@@ -2,6 +2,7 @@ extends Node2D
 
 var _t_vague := 30.0
 var _t_draw := 0.0
+var _cd_helico := 0.0
 var autos_convoi := Dictionary()
 
 func _zone_danger(p : Vector2) -> int:
@@ -72,6 +73,18 @@ func _process(delta):
 
 func _combat_recrues_et_ennemis(m, j, delta):
     var pj : Vector2 = j.position
+    if j.en_vehicule and j.vehicule_ref != null:
+        var nvh : String = str(j.vehicule_ref.get_meta("nom")) if j.vehicule_ref.has_meta("nom") else ""
+        if "Hélicoptère" in nvh or "Helico" in nvh:
+            _cd_helico -= delta
+            if _cd_helico <= 0.0:
+                for en_h in m.pop.ennemis:
+                    if is_instance_valid(en_h) and en_h.position.distance_to(pj) < 680.0:
+                        _cd_helico = 0.30
+                        var dh : Vector2 = (en_h.position - pj).normalized()
+                        m.armes.creer_balle(pj + dh * 34.0, dh, 1.5, 65, Color(1.0, 0.85, 0.20), m, m.projectiles)
+                        m.projectiles.back().set_meta("ami", true)
+                        break
     for a in m.pop.allies:
         if is_instance_valid(a) and a.get_meta("recrute") and a.visible:
             var cd_r : float = float(a.get_meta("cd")) - delta

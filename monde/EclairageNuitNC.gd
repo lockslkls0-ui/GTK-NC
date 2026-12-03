@@ -102,11 +102,18 @@ func _process(delta):
         grille_lamp[k0].append(pj + Vector2(85, -45))
     pass
     if j.en_vehicule:
-        lum_torche.enabled = false; lum_phare_g.enabled = torche_active; lum_phare_d.enabled = torche_active
-        var av : float = j.vehicule_ref.rotation if j.vehicule_ref != null else j.rotation
-        var fwd := Vector2(cos(av), sin(av)); var perp := Vector2(-fwd.y, fwd.x) * 11.0
-        lum_phare_g.position = pj + fwd * 22.0 + perp; lum_phare_g.rotation = av
-        lum_phare_d.position = pj + fwd * 22.0 - perp; lum_phare_d.rotation = av
+        var nv_e : String = str(j.vehicule_ref.get_meta("nom")) if (j.vehicule_ref != null and j.vehicule_ref.has_meta("nom")) else ""
+        if "Hélicoptère" in nv_e or "Helico" in nv_e:
+            lum_phare_g.enabled = false; lum_phare_d.enabled = false
+            lum_torche.enabled = torche_active; lum_torche.texture_scale = 2.4; lum_torche.energy = 2.3
+            lum_torche.position = pj; lum_torche.rotation = (get_global_mouse_position() - pj).angle()
+        else:
+            lum_torche.enabled = false; lum_torche.texture_scale = 1.0; lum_torche.energy = 1.7
+            lum_phare_g.enabled = torche_active; lum_phare_d.enabled = torche_active
+            var av : float = j.vehicule_ref.rotation if j.vehicule_ref != null else j.rotation
+            var fwd := Vector2(cos(av), sin(av)); var perp := Vector2(-fwd.y, fwd.x) * 11.0
+            lum_phare_g.position = pj + fwd * 22.0 + perp; lum_phare_g.rotation = av
+            lum_phare_d.position = pj + fwd * 22.0 - perp; lum_phare_d.rotation = av
     else:
         lum_phare_g.enabled = false; lum_phare_d.enabled = false
         lum_torche.enabled = torche_active
