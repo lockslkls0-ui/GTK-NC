@@ -21,4 +21,10 @@ func _on_cabane():
     else: _revivre(Vector2(1800, -14200), "⚠️ Aucune cabane construite — Réapparition à Houaïlou !")
 
 func _on_tribu():
-    _revivre(Vector2(1800, -14200), "🌴 Réapparition à la Tribu de Houaïlou avec 100 PV !")
+    var m = main_ref if main_ref != null else get_tree().get_root().get_node_or_null("Main")
+    var p_dep := Vector2(-1325000.0, -1710000.0)
+    if m != null and m.get("monde") != null: p_dep = m.monde.gps_vers_jeu(-21.2652, 165.6159)
+    if m != null and m.get("geo") != null:
+        for cm in m.geo.communes:
+            if cm["nom"] == m.geo.origine_commune: p_dep = cm["pos"]; break
+    _revivre(p_dep, "🌴 Réapparition chez toi (" + (m.geo.origine_commune if (m != null and m.get("geo") != null) else "Houaïlou") + ") avec 100 PV !")

@@ -176,8 +176,9 @@ func _draw():
     var r_portee : int = 1 if m.est_nuit else 0
     var c_halo := Color(1.0, 0.65, 0.15, 0.45); var c_coeur := Color(1.0, 0.88, 0.35, 0.96)
     if m.est_nuit:
-      for dx in range(-1, 2):
-        for dy in range(-1, 2):
+      var r_ciel : int = int(clamp(ceil(j.cam.zoom.x * 0.8), 1, 3))
+      for dx in range(-r_ciel, r_ciel + 1):
+        for dy in range(-r_ciel, r_ciel + 1):
             var k := str(gx + dx) + "_" + str(gy + dy)
             if grille_lamp.has(k):
                 for lp in grille_lamp[k]:

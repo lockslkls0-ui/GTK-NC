@@ -47,6 +47,7 @@ func construire_tuiles():
                     pos_d += 44.0
     var cols_t := Array(); cols_t.append(Color(0.82, 0.54, 0.40)); cols_t.append(Color(0.72, 0.76, 0.80)); cols_t.append(Color(0.32, 0.54, 0.74)); cols_t.append(Color(0.76, 0.36, 0.28))
     for ib in range(nb):
+        if ib % 2 == 1 and nb > 20000: f.get_float(); f.get_float(); f.get_float(); f.get_float(); continue
         var cb := Vector2(f.get_float(), f.get_float()); var dm := Vector2(f.get_float(), f.get_float())
         var k2 := str(int(floor(cb.x / PAS))) + "_" + str(int(floor(cb.y / PAS)))
         if not sts_b.has(k2):
