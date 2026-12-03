@@ -9,6 +9,7 @@ const JournalScript = preload("res://ui/JournalMissions.gd")
 var journal_missions = null
 var menu_pause = null
 const TactileScript = preload("res://ui/ControlesTactiles.gd")
+const BarreArmesScript = preload("res://ui/BarreArmesEtIcones.gd")
 const BrumeScript = preload("res://monde/BrouillardDecouverte.gd")
 const MeteoScript = preload("res://monde/MeteoAmbianceNC.gd"); const AmbSonScript = preload("res://monde/AmbianceSonoreNC.gd")
 var menu_accueil = null
@@ -103,6 +104,7 @@ func _ready():
 	var ev_node := EventsScript.new(); ev_node.name = "EvenementsNC"; add_child(ev_node)
 	add_child(hud)
 	add_child(TactileScript.new())
+	add_child(BarreArmesScript.new())
 	if hud.get("save_panel") != null: hud.save_panel.main_ref = self
 	if hud.get("respawn_panel") != null: hud.respawn_panel.main_ref = self
 	hud.btn_aide.text = "⏸️ Pause [Échap]"
@@ -280,7 +282,7 @@ func gerer_combat(delta):
 				joueur.pv = max(0.0, joueur.pv - deg)
 		for j in range(pop.ennemis.size() - 1, -1, -1):
 			var en = pop.ennemis[j]
-			if not p.has_meta("ennemi") and p.position.distance_to(en.position) < 54.0:
+			if not p.has_meta("ennemi") and p.position.distance_to(en.position) < 66.0:
 				var hp = en.get_meta("hp") - p.get_meta("degats"); en.set_meta("hp", hp); hit = true; en.modulate = Color(2.5, 0.4, 0.4)
 				if hp <= 0:
 					en.queue_free()
@@ -290,6 +292,11 @@ func gerer_combat(delta):
 					armes.reserve += 5; gagner_xp(25.0, "Cible neutralisée"); if geo != null: geo.ajouter_influence(joueur.position, 3.0, "Secteur sécurisé")
 				break
 		if v <= 0 or hit:
+			if p.has_meta("grenade"):
+				eco._creer_cratere_et_onde(p.position); audio.p_boom.play(); shake_timer = 0.45
+				for ig in range(pop.ennemis.size() - 1, -1, -1):
+					if pop.ennemis[ig].position.distance_to(p.position) < 250.0:
+						pop.ennemis[ig].queue_free(); pop.ennemis.remove(ig); bois += 6; metal += 3; gagner_xp(30.0, "Grenade")
 			p.queue_free()
 			projectiles.remove(i)
 	for k in range(pop.ennemis.size() - 1, -1, -1):

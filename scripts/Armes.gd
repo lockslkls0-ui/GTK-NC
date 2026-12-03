@@ -70,7 +70,7 @@ func tirer(origine : Vector2, dir : Vector2, parent_node : Node2D, liste_proj : 
         creer_balle(origine, dir, 2.2, 140, Color(0.2, 0.95, 1.0), parent_node, liste_proj)
     elif arme_idx == 6:
         cooldown = 1.10
-        creer_balle(origine, dir, 1.8, 220, Color(1.0, 0.35, 0.1), parent_node, liste_proj)
+        creer_balle(origine, dir, 1.8, 240, Color(1.0, 0.35, 0.1), parent_node, liste_proj); liste_proj.back().set_meta("grenade", true)
     return ""
 
 func creer_balle(pos : Vector2, dir : Vector2, vie : float, degats : int, coul : Color, parent_node : Node2D, liste_proj : Array):

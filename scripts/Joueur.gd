@@ -30,7 +30,7 @@ func maj_visuel_arme(idx : int):
     else:
         p.append(Vector2(4, -4.5)); p.append(Vector2(28, -4.5)); p.append(Vector2(28, 4.5)); p.append(Vector2(4, 4.5))
         arme_vis.color = Color(0.24, 0.38, 0.22)
-    arme_vis.polygon = p
+    arme_vis.polygon = p; arme_vis.visible = true
 
 var cam : Camera2D
 var speed := 450.0
@@ -58,7 +58,7 @@ func _ready():
     veste.color = Color(0.16, 0.58, 0.34)
     tete.polygon = PoolVector2Array([Vector2(-6, -7), Vector2(7, -7), Vector2(7, 7), Vector2(-6, 7)])
     tete.position = Vector2(3, 0); tete.color = Color(0.30, 0.17, 0.10)
-    arme_vis = Polygon2D.new(); arme_vis.position = Vector2(2, 9); corps_visuel.add_child(arme_vis); arme_vis.polygon = PoolVector2Array([Vector2(-2,-2), Vector2(4,-2), Vector2(4,2), Vector2(-2,2)]); arme_vis.visible = false
+    arme_vis = Polygon2D.new(); arme_vis.position = Vector2(2, 9); corps_visuel.add_child(arme_vis); maj_visuel_arme(0)
     add_child(corps_visuel)
     var col = CollisionShape2D.new()
     var sh = CircleShape2D.new()

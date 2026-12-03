@@ -82,7 +82,7 @@ func _combat_recrues_et_ennemis(m, j, delta):
                     if is_instance_valid(en_h) and en_h.position.distance_to(pj) < 680.0:
                         _cd_helico = 0.30
                         var dh : Vector2 = (en_h.position - pj).normalized()
-                        m.armes.creer_balle(pj + dh * 34.0, dh, 1.5, 65, Color(1.0, 0.85, 0.20), m, m.projectiles)
+                        m.armes.creer_balle(pj + dh * 38.0, dh, 1.6, 85, Color(1.0, 0.85, 0.20), m, m.projectiles)
                         m.projectiles.back().set_meta("ami", true)
                         break
     for a in m.pop.allies:
@@ -94,7 +94,7 @@ func _combat_recrues_et_ennemis(m, j, delta):
                     if is_instance_valid(en) and en.position.distance_to(a.position) < 520.0:
                         a.set_meta("cd", 0.55); a.look_at(en.position)
                         var dir_a : Vector2 = (en.position - a.position).normalized()
-                        m.armes.creer_balle(a.position + dir_a * 28.0, dir_a, 1.4, 48, Color(0.25, 1.0, 0.45), m, m.projectiles)
+                        m.armes.creer_balle(a.position + dir_a * 28.0, dir_a, 1.5, 60, Color(0.25, 1.0, 0.45), m, m.projectiles)
                         m.projectiles.back().set_meta("ami", true)
                         break
     for i in range(m.pop.ennemis.size() - 1, -1, -1):

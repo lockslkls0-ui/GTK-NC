@@ -19,9 +19,9 @@ var _init_fait := false
 func _tex_cone() -> ImageTexture:
     var img := Image.new(); img.create(512, 256, false, Image.FORMAT_RGBA8); img.lock()
     for y in range(256):
-        for x in range(256):
-            var dx := float(x) / 511.0; var dy := (float(y) - 128.0) / 128.0
-            var ang_ok : float = clamp(1.0 - abs(dy) / max(dx * 0.72, 0.01), 0.0, 1.0)
+        for x in range(256, 512):
+            var dx := float(x - 256) / 255.0; var dy := (float(y) - 128.0) / 128.0
+            var ang_ok : float = clamp(1.0 - abs(dy) / max(dx * 0.68, 0.01), 0.0, 1.0)
             var dist_ok : float = clamp(1.0 - dx, 0.0, 1.0)
             img.set_pixel(x, y, Color(1.0, 1.0, 1.0, ang_ok * sqrt(dist_ok)))
     img.unlock()
@@ -41,9 +41,9 @@ func _ready():
     z_index = 4096
     modulate_nuit = CanvasModulate.new(); modulate_nuit.color = Color(1, 1, 1); add_child(modulate_nuit)
     var tc := _tex_cone(); var tr := _tex_rond()
-    lum_torche = Light2D.new(); lum_torche.texture = tc; lum_torche.offset = Vector2(256, 0); lum_torche.texture_scale = 1.0; lum_torche.energy = 1.7; add_child(lum_torche)
-    lum_phare_g = Light2D.new(); lum_phare_g.texture = tc; lum_phare_g.offset = Vector2(256, 0); lum_phare_g.texture_scale = 1.3; lum_phare_g.energy = 1.9; add_child(lum_phare_g)
-    lum_phare_d = Light2D.new(); lum_phare_d.texture = tc; lum_phare_d.offset = Vector2(256, 0); lum_phare_d.texture_scale = 1.3; lum_phare_d.energy = 1.9; add_child(lum_phare_d)
+    lum_torche = Light2D.new(); lum_torche.texture = tc; lum_torche.offset = Vector2.ZERO; lum_torche.texture_scale = 1.0; lum_torche.energy = 1.7; add_child(lum_torche)
+    lum_phare_g = Light2D.new(); lum_phare_g.texture = tc; lum_phare_g.offset = Vector2.ZERO; lum_phare_g.texture_scale = 1.3; lum_phare_g.energy = 1.9; add_child(lum_phare_g)
+    lum_phare_d = Light2D.new(); lum_phare_d.texture = tc; lum_phare_d.offset = Vector2.ZERO; lum_phare_d.texture_scale = 1.3; lum_phare_d.energy = 1.9; add_child(lum_phare_d)
     lum_feu = Light2D.new(); lum_feu.texture = tr; lum_feu.texture_scale = 3.5; lum_feu.energy = 1.5; lum_feu.enabled = false; add_child(lum_feu)
     var f = File.new()
     if f.open("res://triangulation/nc_reseau_arbres.bin", File.READ) != OK: return
@@ -108,7 +108,7 @@ func _process(delta):
             lum_torche.enabled = torche_active; lum_torche.texture_scale = 2.4; lum_torche.energy = 2.3
             lum_torche.position = pj; lum_torche.rotation = (get_global_mouse_position() - pj).angle()
         else:
-            lum_torche.enabled = false; lum_torche.offset = Vector2(256, 0); lum_torche.texture_scale = 1.0; lum_torche.energy = 1.7
+            lum_torche.enabled = false; lum_torche.offset = Vector2.ZERO; lum_torche.texture_scale = 1.0; lum_torche.energy = 1.7
             lum_phare_g.enabled = torche_active; lum_phare_d.enabled = torche_active
             var av : float = j.vehicule_ref.rotation if j.vehicule_ref != null else j.rotation
             var fwd := Vector2(cos(av), sin(av)); var perp := Vector2(-fwd.y, fwd.x) * 11.0
@@ -116,7 +116,7 @@ func _process(delta):
             lum_phare_d.position = pj + fwd * 22.0 - perp; lum_phare_d.rotation = av
     else:
         lum_phare_g.enabled = false; lum_phare_d.enabled = false
-        lum_torche.enabled = torche_active; lum_torche.offset = Vector2(256, 0); lum_torche.texture_scale = 1.0
+        lum_torche.enabled = torche_active; lum_torche.offset = Vector2.ZERO; lum_torche.texture_scale = 1.0
         lum_torche.position = pj; lum_torche.rotation = (get_global_mouse_position() - pj).angle()
     if feux_vis.size() > 0:
         var dernier_feu : Vector2 = feux_vis.back()["pos"]
@@ -182,14 +182,6 @@ func _draw():
                 for ms in grille_mais[k]:
                     draw_circle(ms, 24.0, Color(1.0, 0.65, 0.15, 0.38))
                     draw_rect(Rect2(ms - Vector2(7, 6), Vector2(14, 12)), Color(1.0, 0.85, 0.32, 0.95))
-    if j.en_vehicule and j.vehicule_ref != null and torche_active:
-        var nvd : String = str(j.vehicule_ref.get_meta("nom")) if j.vehicule_ref.has_meta("nom") else ""
-        if "Hélicoptère" in nvd or "Helico" in nvd:
-            var dir_p : Vector2 = (get_global_mouse_position() - pj).normalized()
-            var perp_p := Vector2(-dir_p.y, dir_p.x)
-            var p_nez : Vector2 = pj + dir_p * 24.0
-            var pts_f := PoolVector2Array([p_nez, p_nez + dir_p * 420.0 - perp_p * 135.0, p_nez + dir_p * 420.0 + perp_p * 135.0])
-            draw_colored_polygon(pts_f, Color(1.0, 0.96, 0.72, 0.22))
     for b in bombes_vis:
         draw_circle(b["pos"], 12.0, Color(0.15, 0.15, 0.18)); draw_circle(b["pos"], 5.0, Color(1.0, 0.2, 0.1))
     for cr in crateres_vis:
