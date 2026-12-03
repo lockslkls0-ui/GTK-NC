@@ -11,6 +11,8 @@ var menu_pause = null
 const TactileScript = preload("res://ui/ControlesTactiles.gd")
 const BarreArmesScript = preload("res://ui/BarreArmesEtIcones.gd")
 const TropheesScript = preload("res://monde/TropheesNC.gd")
+const FauneScript = preload("res://monde/FauneEtPecheNC.gd")
+var faune_node = null
 var trophees_ui = null
 const BrumeScript = preload("res://monde/BrouillardDecouverte.gd")
 const MeteoScript = preload("res://monde/MeteoAmbianceNC.gd"); const AmbSonScript = preload("res://monde/AmbianceSonoreNC.gd")
@@ -366,6 +368,8 @@ func _input(event):
 				hud.flash_msg("❌ Ressources insuffisantes pour construire (Outil " + str(outil) + ") !")
 		elif event.button_index == BUTTON_WHEEL_UP: _zoom_plus()
 		elif event.button_index == BUTTON_WHEEL_DOWN: _zoom_moins()
+		elif event.button_index == BUTTON_MIDDLE:
+			hud.flash_msg(armes.changer_arme()); joueur.maj_visuel_arme(armes.arme_idx)
 	elif event is InputEventKey and event.pressed:
 		match event.scancode:
 			KEY_ESCAPE: menu_pause.basculer()
@@ -480,6 +484,10 @@ func _input(event):
 				if journal_missions != null: journal_missions.basculer()
 			KEY_H:
 				if trophees_ui != null: trophees_ui.basculer()
+			KEY_F8:
+				if faune_node != null: faune_node.lancer_feu_artifice(joueur.position); audio.p_boom.play(); hud.flash_msg("🎆 Feu d'artifice du Clan lancé !")
+			KEY_F10:
+				if faune_node != null: faune_node.action_chasse_peche(self)
 			KEY_I:
 				if joueur.en_vehicule:
 					joueur.pilote_auto = not joueur.pilote_auto

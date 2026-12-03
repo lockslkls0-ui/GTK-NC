@@ -86,3 +86,9 @@ func _physics_process(delta):
                 if m.hud.tel_panel.champ_ip.text == "":
                     m.hud.tel_panel.champ_ip.text = ip_h
                     m.hud.tel_panel.lbl_info.text = "📡 Partie LAN détectée (" + msg.substr(11) + " -> " + ip_h + ") ! Clique Rejoindre"
+
+remote func sync_construction(tp : int, pos : Vector2, vert : bool):
+	var m = get_parent()
+	if m != null and m.get("constr") != null:
+		m.constr.constructions.append({"type": tp, "pos": pos, "vert": vert, "ouvert": false, "pv": 1500.0, "pv_max": 1500.0, "bat": null, "col": null, "cd": 0.0, "ang": 0.0})
+		m.constr.update()
