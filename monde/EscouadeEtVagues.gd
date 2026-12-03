@@ -79,10 +79,10 @@ func _combat_recrues_et_ennemis(m, j, delta):
             _cd_helico -= delta
             if _cd_helico <= 0.0:
                 for en_h in m.pop.ennemis:
-                    if is_instance_valid(en_h) and en_h.position.distance_to(pj) < 680.0:
-                        _cd_helico = 0.30
+                    if is_instance_valid(en_h) and en_h.position.distance_to(pj) < 950.0:
+                        _cd_helico = 0.22
                         var dh : Vector2 = (en_h.position - pj).normalized()
-                        m.armes.creer_balle(pj + dh * 38.0, dh, 1.6, 85, Color(1.0, 0.85, 0.20), m, m.projectiles)
+                        m.armes.creer_balle(pj + dh * 42.0, dh, 1.8, 95, Color(1.0, 0.85, 0.20), m, m.projectiles)
                         m.projectiles.back().set_meta("ami", true)
                         break
     for a in m.pop.allies:

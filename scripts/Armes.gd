@@ -47,7 +47,7 @@ func recharger() -> String:
 func tirer(origine : Vector2, dir : Vector2, parent_node : Node2D, liste_proj : Array) -> String:
     if arme_idx == 1:
         cooldown = 0.35
-        creer_balle(origine + dir * 36.0, dir, 0.15, 65, Color(0.92, 0.97, 1.0), parent_node, liste_proj); liste_proj.back().scale = Vector2(1.4, 5.5)
+        creer_balle(origine + dir * 36.0, dir, 0.10, 130, Color(0.92, 0.97, 1.0), parent_node, liste_proj); liste_proj.back().scale = Vector2(1.4, 5.5)
         return ""
     if chargeurs[arme_idx] <= 0:
         return "🔫 Chargeur vide ! Appuie sur [R] pour recharger !"
@@ -67,10 +67,10 @@ func tirer(origine : Vector2, dir : Vector2, parent_node : Node2D, liste_proj : 
         creer_balle(origine, dir.rotated(rand_range(-0.05, 0.05)), 1.3, 28, Color(1.0, 0.95, 0.3), parent_node, liste_proj)
     elif arme_idx == 5:
         cooldown = 0.85
-        creer_balle(origine + dir * 32.0, dir, 1.8, 165, Color(0.2, 0.95, 1.0), parent_node, liste_proj); liste_proj.back().scale = Vector2(2.6, 1.3)
+        creer_balle(origine + dir * 32.0, dir, 3.00, 190, Color(0.2, 0.95, 1.0), parent_node, liste_proj); liste_proj.back().scale = Vector2(2.6, 1.3)
     elif arme_idx == 6:
         cooldown = 1.10
-        var d_g : float = clamp(origine.distance_to(get_global_mouse_position()), 140.0, 720.0); creer_balle(origine + dir * 42.0, dir, d_g / 680.0, 240, Color(1.0, 0.38, 0.12), parent_node, liste_proj); liste_proj.back().set_meta("grenade", true); liste_proj.back().scale = Vector2(1.5, 2.2)
+        var d_g : float = clamp(origine.distance_to(get_global_mouse_position()), 320.0, 680.0); creer_balle(origine + dir * 42.0, dir, d_g / 680.0, 240, Color(1.0, 0.38, 0.12), parent_node, liste_proj); liste_proj.back().set_meta("grenade", true); liste_proj.back().scale = Vector2(1.5, 2.2)
     return ""
 
 func creer_balle(pos : Vector2, dir : Vector2, vie : float, degats : int, coul : Color, parent_node : Node2D, liste_proj : Array):

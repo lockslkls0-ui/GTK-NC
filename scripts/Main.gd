@@ -251,9 +251,7 @@ func gagner_xp(pts : float, raison : String = ""):
 		xp -= xp_max
 		niveau += 1
 		xp_max = round(xp_max * 1.45)
-		joueur.pv_max += 10
-		joueur.pv = joueur.pv_max
-		armure = min(armure_max, armure + 20.0)
+		joueur.pv_max += 20; joueur.pv = joueur.pv_max; joueur.energie_max += 15; joueur.energie = joueur.energie_max; joueur.speed += 12.0; armure_max += 10.0; armure = armure_max; eco.argent += niveau * 500; armes.reserve += 40
 		hud.flash_msg("⭐ NIVEAU " + str(niveau) + " ATTEINT ! PV Max +10 & Armure +20 (" + raison + ")")
 
 func gerer_combat(delta):
@@ -283,7 +281,7 @@ func gerer_combat(delta):
 		for j in range(pop.ennemis.size() - 1, -1, -1):
 			var en = pop.ennemis[j]
 			if not p.has_meta("ennemi") and p.position.distance_to(en.position) < 66.0:
-				var hp = en.get_meta("hp") - p.get_meta("degats"); en.set_meta("hp", hp); hit = true; en.modulate = Color(2.5, 0.4, 0.4)
+				var crit := randf() < 0.25; var deg_f : float = float(p.get_meta("degats")) * (2.0 if crit else 1.0); var hp = en.get_meta("hp") - deg_f; if crit: hud.flash_msg("💥 COUP CRITIQUE ! (-" + str(int(deg_f)) + " PV)", 1.5); en.set_meta("hp", hp); hit = true; en.modulate = Color(2.5, 0.4, 0.4)
 				if hp <= 0:
 					en.queue_free()
 					pop.ennemis.remove(j)
