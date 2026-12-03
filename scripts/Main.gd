@@ -183,7 +183,7 @@ func _physics_process(delta):
 	if Input.is_key_pressed(KEY_SPACE) and armes.cooldown <= 0 and not hud.aide_panel.visible and not hud.carte_panel.visible:
 		var dir_tir := Vector2.RIGHT.rotated(joueur.corps_visuel.rotation) if (OS.get_name() == "Android" or OS.get_name() == "iOS") else (get_global_mouse_position() - joueur.position).normalized()
 		var err = armes.tirer(joueur.position, dir_tir, self, projectiles)
-		if err == "": (get_node("AmbianceSonoreNC").jouer_machette() if (armes.arme_idx == 1 and has_node("AmbianceSonoreNC")) else audio.p_tir.play())
+		if err == "": (get_node("AmbianceSonoreNC").jouer_machette() if (armes.arme_idx == 1 and has_node("AmbianceSonoreNC")) else (audio.p_boom.play() if armes.arme_idx == 6 else audio.p_tir.play()))
 		else: hud.flash_msg(err)
 	if false and est_nuit:
 		spawn_timer -= delta
@@ -349,7 +349,7 @@ func _input(event):
 			elif armes.cooldown <= 0:
 				var dir_tir := Vector2.RIGHT.rotated(joueur.corps_visuel.rotation) if (OS.get_name() == "Android" or OS.get_name() == "iOS") else (get_global_mouse_position() - joueur.position).normalized()
 				var err = armes.tirer(joueur.position, dir_tir, self, projectiles)
-				if err == "": (get_node("AmbianceSonoreNC").jouer_machette() if (armes.arme_idx == 1 and has_node("AmbianceSonoreNC")) else audio.p_tir.play())
+				if err == "": (get_node("AmbianceSonoreNC").jouer_machette() if (armes.arme_idx == 1 and has_node("AmbianceSonoreNC")) else (audio.p_boom.play() if armes.arme_idx == 6 else audio.p_tir.play()))
 				else: hud.flash_msg(err)
 		elif false and event.button_index == BUTTON_RIGHT and not hud.aide_panel.visible and not joueur.en_vehicule:
 			if outil == 1 and bois >= 10:
