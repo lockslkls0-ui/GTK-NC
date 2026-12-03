@@ -85,10 +85,10 @@ func _draw():
 	if est_grande_carte:
 		for t in tris_carte:
 			var a := Array(t)
-			if a.size() < 3: continue
-			var p0 : Vector2 = _base_vers_ecran(a.pop_front())
-			var p1 : Vector2 = _base_vers_ecran(a.pop_front())
-			var p2 : Vector2 = _base_vers_ecran(a.pop_front())
+			if a.size() < 6: continue
+			var p0 : Vector2 = _base_vers_ecran(Vector2(a.pop_front(), a.pop_front()))
+			var p1 : Vector2 = _base_vers_ecran(Vector2(a.pop_front(), a.pop_front()))
+			var p2 : Vector2 = _base_vers_ecran(Vector2(a.pop_front(), a.pop_front()))
 			tri.set(0, p0); tri.set(1, p1); tri.set(2, p2)
 			draw_primitive(tri, c_ile, PoolVector2Array())
 		if main != null and main.get("geo") != null:
@@ -106,10 +106,10 @@ func _draw():
 		var ctr := Vector2(82.5, 82.5); var sc := 3.6
 		for t in tris_carte:
 			var a := Array(t)
-			if a.size() < 3: continue
-			var q0 : Vector2 = ctr + (a.pop_front() - pj_c) * sc
-			var q1 : Vector2 = ctr + (a.pop_front() - pj_c) * sc
-			var q2 : Vector2 = ctr + (a.pop_front() - pj_c) * sc
+			if a.size() < 6: continue
+			var q0 : Vector2 = ctr + (Vector2(a.pop_front(), a.pop_front()) - pj_c) * sc
+			var q1 : Vector2 = ctr + (Vector2(a.pop_front(), a.pop_front()) - pj_c) * sc
+			var q2 : Vector2 = ctr + (Vector2(a.pop_front(), a.pop_front()) - pj_c) * sc
 			if q0.x > -90.0 and q0.x < 255.0 and q0.y > -90.0 and q0.y < 255.0:
 				tri.set(0, q0); tri.set(1, q1); tri.set(2, q2)
 				draw_primitive(tri, c_ile, PoolVector2Array())

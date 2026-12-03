@@ -52,10 +52,18 @@ func _peupler_secteur(m, pj : Vector2):
             if not secteurs_faits.has(cle):
                 secteurs_faits[cle] = true; ajout = true
                 var c := Vector2(float(gx + dx) * 2000.0 + 1000.0, float(gy + dy) * 2000.0 + 1000.0)
-                for a in range(0):
-                    var ang := float(a) * 0.349 + float(dx + dy)
-                    var d := 140.0 + float((a * 73) % 820)
-                    arbres_locaux.append({"pos": c + Vector2(cos(ang), sin(ang)) * d, "r": 13.0 + float(a % 6), "pv": 3})
+                var sur_terre := false
+                if m != null and m.get("carte") != null:
+                    for pr in m.carte.points_routes:
+                        if c.distance_squared_to(pr) < 11000.0 * 11000.0: sur_terre = true; break
+                    if not sur_terre:
+                        for pc in m.carte.points_cotes:
+                            if c.distance_squared_to(pc) < 9500.0 * 9500.0: sur_terre = true; break
+                if sur_terre and arbres_locaux.size() < 6000:
+                    for a in range(10):
+                        var h1 := fmod(abs(sin(float(gx + dx) * 12.9898 + float(gy + dy) * 78.233 + float(a) * 43.12)) * 43758.5453, 1.0)
+                        var h2 := fmod(abs(cos(float(gx + dx) * 39.346 + float(gy + dy) * 11.135 + float(a) * 19.73)) * 24634.6345, 1.0)
+                        arbres_locaux.append({"pos": c + Vector2((h1 - 0.5) * 1850.0, (h2 - 0.5) * 1850.0), "r": 14.0 + float(a % 7), "pv": 3})
                 if m != null:
                     var caisse := ColorRect.new()
                     caisse.rect_size = Vector2(28, 22); caisse.color = Color(0.88, 0.62, 0.18)
