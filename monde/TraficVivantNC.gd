@@ -17,7 +17,7 @@ func initialiser(_routes_src : Array):
     for ia in range(na):
         if f.get_position() + 12 > f.get_len(): break
         var ap := Vector2(f.get_float(), f.get_float()); var ar : float = f.get_float()
-        if ia % 4 == 0 and arbres_locaux.size() < 1200:
+        if ia % 2 == 0 and arbres_locaux.size() < 12000:
             arbres_locaux.append({"pos": ap, "r": clamp(ar, 11.0, 20.0), "pv": 3})
     f.close()
 
@@ -52,7 +52,7 @@ func _peupler_secteur(m, pj : Vector2):
             if not secteurs_faits.has(cle):
                 secteurs_faits[cle] = true; ajout = true
                 var c := Vector2(float(gx + dx) * 2000.0 + 1000.0, float(gy + dy) * 2000.0 + 1000.0)
-                for a in range(18):
+                for a in range(0):
                     var ang := float(a) * 0.349 + float(dx + dy)
                     var d := 140.0 + float((a * 73) % 820)
                     arbres_locaux.append({"pos": c + Vector2(cos(ang), sin(ang)) * d, "r": 13.0 + float(a % 6), "pv": 3})

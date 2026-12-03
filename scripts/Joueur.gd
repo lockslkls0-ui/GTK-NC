@@ -45,7 +45,7 @@ var dir_mobile := Vector2.ZERO
 var vehicule_ref : Node2D = null
 
 func _ready():
-    lampe = Polygon2D.new(); lampe.polygon = PoolVector2Array([Vector2(0,-6), Vector2(180,-75), Vector2(180,75), Vector2(0,6)])
+    lampe = Polygon2D.new(); lampe.polygon = PoolVector2Array([Vector2(0,-2), Vector2(4,-2), Vector2(4,2), Vector2(0,2)]); lampe.color = Color(1,1,1,0); lampe.visible = false
     lampe.visible = false
     add_child(lampe)
     corps_visuel = Node2D.new()

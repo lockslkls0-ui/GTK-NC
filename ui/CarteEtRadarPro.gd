@@ -31,11 +31,11 @@ func charger_silhouette():
 func _j2c(p : Vector2) -> Vector2:
 	var lon : float = 166.4410 + p.x / (1650000.0 * cos(deg2rad(-22.3015)))
 	var lat : float = -22.3015 - p.y / 1650000.0
-	return Vector2(40.0 + (lon - 163.5) * 130.0, 25.0 + (lat + 19.6) * (-122.0))
+	return Vector2(35.0 + (lon - 163.4) * 122.0, 22.0 + (lat + 19.3) * (-112.0))
 
 func _c2j(m : Vector2) -> Vector2:
-	var lon : float = 163.5 + (m.x - 40.0) / 130.0
-	var lat : float = -19.6 + (m.y - 25.0) / (-122.0)
+	var lon : float = 163.4 + (m.x - 35.0) / 122.0
+	var lat : float = -19.3 + (m.y - 22.0) / (-112.0)
 	return Vector2((lon - 166.4410) * 1650000.0 * cos(deg2rad(-22.3015)), -(lat + 22.3015) * 1650000.0)
 
 func _ecran_vers_base(pos_e : Vector2) -> Vector2:
@@ -64,15 +64,14 @@ func _gui_input(event):
 			var main = get_tree().get_root().get_node_or_null("Main")
 			if main != null and main.get("joueur") != null:
 				var cible := _c2j(_ecran_vers_base(event.position))
-				var nom_cible := "secteur inconnu"
+				var nom_cible := "secteur inconnu"; var best_d := 1e18; var best_c = null
 				if main.get("geo") != null and main.geo.communes.size() > 0:
-					var best_d := 1e18; var best_c = null
 					for cm in main.geo.communes:
 						var d : float = cm["pos"].distance_to(cible)
 						if d < best_d: best_d = d; best_c = cm
 					if best_c != null:
 						nom_cible = str(best_c["nom"])
-				main.joueur.position = cible
+				main.joueur.position = best_c["pos"] if (best_c != null and best_d < 25000.0) else cible
 				get_parent().visible = false
 				main.hud.flash_msg("🚁 Déploiement sur secteur " + nom_cible + " !")
 				get_tree().set_input_as_handled()

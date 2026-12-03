@@ -26,7 +26,7 @@ func poser_explosif(pos : Vector2) -> String:
     if explosifs <= 0:
         return "❌ Plus d'explosif ! Achètes-en avec le Téléphone/Boutique [P] (1200 F)."
     explosifs -= 1
-    var b = Node2D.new(); b.position = pos
+    var b = Node2D.new(); b.position = pos; b.set_meta("timer", 2.0)
     add_child(b); bombes_actives.append(b)
     return "💣 Bombe amorcée ! Éloigne-toi (explosion dans 2.0s) !"
 

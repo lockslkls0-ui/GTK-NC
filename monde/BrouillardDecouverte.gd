@@ -10,9 +10,9 @@ func _ready():
 func _reveler(pos : Vector2):
     var gx := int(floor(pos.x / PAS))
     var gy := int(floor(pos.y / PAS))
-    for dx in range(-2, 3):
-        for dy in range(-2, 3):
-            if dx * dx + dy * dy <= 5:
+    for dx in range(-4, 5):
+        for dy in range(-4, 5):
+            if dx * dx + dy * dy <= 16:
                 zones_vues[str(gx + dx) + "_" + str(gy + dy)] = true
 
 func _process(delta):
