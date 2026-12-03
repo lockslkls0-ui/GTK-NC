@@ -85,6 +85,7 @@ func _draw():
 	if est_grande_carte:
 		for t in tris_carte:
 			var a := Array(t)
+			if a.size() < 3: continue
 			var p0 : Vector2 = _base_vers_ecran(a.pop_front())
 			var p1 : Vector2 = _base_vers_ecran(a.pop_front())
 			var p2 : Vector2 = _base_vers_ecran(a.pop_front())
@@ -105,6 +106,7 @@ func _draw():
 		var ctr := Vector2(82.5, 82.5); var sc := 3.6
 		for t in tris_carte:
 			var a := Array(t)
+			if a.size() < 3: continue
 			var q0 : Vector2 = ctr + (a.pop_front() - pj_c) * sc
 			var q1 : Vector2 = ctr + (a.pop_front() - pj_c) * sc
 			var q2 : Vector2 = ctr + (a.pop_front() - pj_c) * sc
