@@ -163,25 +163,28 @@ func _process(delta):
     for j_ex in range(explosions_vis.size() - 1, -1, -1):
         explosions_vis[j_ex]["t"] -= delta
         if explosions_vis[j_ex]["t"] <= 0.0: explosions_vis.remove(j_ex)
-    update()
+    _cd_lum += delta
+    if _cd_lum >= 0.12:
+        _cd_lum = 0.0
+        update()
 
 func _draw():
     var m = get_parent()
     if m == null or m.get("joueur") == null: return
     var j = m.joueur; var pj : Vector2 = j.position
     var gx := int(floor(pj.x / 6000.0)); var gy := int(floor(pj.y / 6000.0))
-    var r_portee : int = clamp(int(ceil(j.cam.zoom.x)), 1, 4)
+    var r_portee : int = 1 if m.est_nuit else 0
     var c_halo := Color(1.0, 0.65, 0.15, 0.45); var c_coeur := Color(1.0, 0.88, 0.35, 0.96)
-    for dx in range(-r_portee, r_portee + 1):
-        for dy in range(-r_portee, r_portee + 1):
+    if m.est_nuit:
+      for dx in range(-1, 2):
+        for dy in range(-1, 2):
             var k := str(gx + dx) + "_" + str(gy + dy)
             if grille_lamp.has(k):
                 for lp in grille_lamp[k]:
                     draw_circle(lp, 40.0, c_halo); draw_circle(lp, 9.0, c_coeur)
             if grille_mais.has(k):
                 for ms in grille_mais[k]:
-                    draw_circle(ms, 24.0, Color(1.0, 0.65, 0.15, 0.38))
-                    draw_rect(Rect2(ms - Vector2(7, 6), Vector2(14, 12)), Color(1.0, 0.85, 0.32, 0.95))
+                    draw_rect(Rect2(ms - Vector2(5, 4), Vector2(10, 8)), Color(1.0, 0.82, 0.28, 0.85))
     for b in bombes_vis:
         draw_circle(b["pos"], 12.0, Color(0.15, 0.15, 0.18)); draw_circle(b["pos"], 5.0, Color(1.0, 0.2, 0.1))
     for cr in crateres_vis:

@@ -20,8 +20,7 @@ func _process(delta):
     if m == null or m.get("joueur") == null: return
     var pj : Vector2 = m.joueur.position
     for t in tuiles:
-        var z_ok : bool = (m.joueur.cam == null or m.joueur.cam.zoom.x < 2.2)
-        t["node"].visible = z_ok and (t["centre"].distance_to(pj) < 24000.0)
+        t["node"].visible = (t["centre"].distance_to(pj) < 42000.0)
 
 func construire_tuiles():
     var f = File.new()

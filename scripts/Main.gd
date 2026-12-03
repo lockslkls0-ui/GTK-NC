@@ -135,6 +135,7 @@ func _zoom_moins():
 
 func _toggle_carte():
 	hud.carte_panel.visible = not hud.carte_panel.visible
+	if hud.carte_panel.visible and hud.vue_carte_pro != null: hud.vue_carte_pro.charger_silhouette(); hud.vue_carte_pro.update()
 	hud.aide_panel.visible = false
 
 func generer_caisses(nb : int):
@@ -259,7 +260,7 @@ func gerer_combat(delta):
 		var p = projectiles[i]; p.position += p.get_meta("dir") * 680.0 * delta; var v = p.get_meta("vie") - delta; p.set_meta("vie", v); var hit = false
 		var msg_e = veh.verifier_explosion_pompe(p.position, pop.ennemis, joueur)
 		if msg_e != "": hud.flash_msg(msg_e); audio.p_boom.play(); hit = true
-		if p.has_meta("ennemi") and p.position.distance_to(joueur.position) < 28.0:
+		if p.has_meta("ennemi") and p.position.distance_to(joueur.position) < (48.0 if joueur.en_vehicule else 34.0):
 			hit = true
 			if joueur.en_vehicule and joueur.vehicule_ref != null:
 				if not joueur.vehicule_ref.has_meta("pv_veh"): joueur.vehicule_ref.set_meta("pv_veh", 100.0)
