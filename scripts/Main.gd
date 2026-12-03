@@ -297,7 +297,7 @@ func gerer_combat(delta):
 		pass
 		if en2.get_meta("arme") and en2.position.distance_to(joueur.position) < 420.0 and cd <= 0:
 			en2.set_meta("cd", 1.8)
-			armes.creer_balle(en2.position, (joueur.position - en2.position).normalized(), 1.0, 10, Color(1.0, 0.2, 0.2), self, projectiles)
+			armes.creer_balle(en2.position + (joueur.position - en2.position).normalized() * 24.0, (joueur.position - en2.position).normalized(), 1.2, 12, Color(1.0, 0.2, 0.2), self, projectiles); projectiles.back().set_meta("ennemi", true)
 		var veh_roule := Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_RIGHT)
 		if joueur.en_vehicule and veh_roule and en2.position.distance_to(joueur.position) < 58.0:
 			en2.queue_free(); pop.ennemis.remove(k); bois += 4; gagner_xp(20.0, "Choc véhicule")

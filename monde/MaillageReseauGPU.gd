@@ -20,14 +20,14 @@ func _process(delta):
     if m == null or m.get("joueur") == null: return
     var pj : Vector2 = m.joueur.position
     for t in tuiles:
-        t["node"].visible = (t["centre"].distance_to(pj) < 115000.0)
+        t["node"].visible = (t["centre"].distance_to(pj) < 28000.0)
 
 func construire_tuiles():
     var f = File.new()
     if f.open("res://triangulation/nc_reseau_arbres.bin", File.READ) != OK: return
     var nr : int = f.get_32(); var nb : int = f.get_32(); var nrv : int = f.get_32(); var _na : int = f.get_32()
     var sts_r := Dictionary(); var sts_b := Dictionary(); var centres := Dictionary()
-    var PAS := 95000.0
+    var PAS := 22000.0
     var c_rt := Color(0.18, 0.19, 0.22); var c_pi := Color(0.68, 0.44, 0.24); var c_riv := Color(0.14, 0.56, 0.88); var c_bl := Color(0.95, 0.95, 0.92, 0.88)
     for ir in range(nr):
         var pa := Vector2(f.get_float(), f.get_float()); var pb := Vector2(f.get_float(), f.get_float()); var lg : float = f.get_float()
