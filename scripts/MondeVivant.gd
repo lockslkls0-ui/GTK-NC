@@ -50,7 +50,7 @@ func initialiser_trafic(pts_routes : Array, lieux_carte : Array = Array(), liste
     var pts_f := PoolVector2Array(); pts_f.append(Vector2(56,-14)); pts_f.append(Vector2(92,0)); pts_f.append(Vector2(56,14))
     fleche_boussole.polygon = pts_f; fleche_boussole.color = Color(1.0, 0.88, 0.15); fleche_boussole.z_index = 40; add_child(fleche_boussole)
 
-    eclaireur_pnj = Polygon2D.new(); eclaireur_pnj.z_index = 9; eclaireur_pnj.visible = false
+    eclaireur_pnj = Node2D.new(); eclaireur_pnj.z_index = 9; eclaireur_pnj.visible = false
     var corp_ecl = Polygon2D.new()
     var pts_e := PoolVector2Array(); pts_e.append(Vector2(-44,-20)); pts_e.append(Vector2(44,-20)); pts_e.append(Vector2(44,20)); pts_e.append(Vector2(-44,20))
     corp_ecl.polygon = pts_e; corp_ecl.color = Color(0.18, 0.78, 0.36); eclaireur_pnj.add_child(corp_ecl); add_child(eclaireur_pnj)

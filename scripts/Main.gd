@@ -106,7 +106,7 @@ func _ready():
 	if hud.get("save_panel") != null: hud.save_panel.main_ref = self
 	if hud.get("respawn_panel") != null: hud.respawn_panel.main_ref = self
 	hud.btn_aide.text = "⏸️ Pause [Échap]"
-	hud.btn_aide.connect("pressed", menu_pause, "basculer")
+	if menu_pause != null: hud.btn_aide.connect("pressed", menu_pause, "basculer")
 	hud.btn_carte.connect("pressed", self, "_toggle_carte")
 	hud.btn_zoom_in.connect("pressed", self, "_zoom_plus")
 	hud.btn_zoom_out.connect("pressed", self, "_zoom_moins")

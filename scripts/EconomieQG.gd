@@ -37,12 +37,13 @@ func _creer_cratere_et_onde(bp : Vector2):
         var a := float(k) * TAU / 16.0
         var r := 95.0 + float((k * 19) % 35)
         pts_c.append(Vector2(cos(a) * r, sin(a) * r))
+    cratere.polygon = pts_c; cratere.color = Color(0.15, 0.12, 0.10, 0.75); add_child(cratere)
     var onde = Polygon2D.new(); onde.position = bp; onde.z_index = 22
     var pts_o := PoolVector2Array()
     for k in range(20):
         var a := float(k) * TAU / 20.0
         pts_o.append(Vector2(cos(a) * 320.0, sin(a) * 320.0))
-    onde.set_meta("vie", 0.45); add_child(onde); ondes_choc.append(onde)
+    onde.polygon = pts_o; onde.color = Color(1.0, 0.75, 0.25, 0.45); onde.set_meta("vie", 0.45); add_child(onde); ondes_choc.append(onde)
 
 func maj_bombes(delta : float, ennemis : Array, joueur : KinematicBody2D) -> String:
     for io in range(ondes_choc.size() - 1, -1, -1):

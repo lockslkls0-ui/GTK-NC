@@ -45,20 +45,20 @@ var dir_mobile := Vector2.ZERO
 var vehicule_ref : Node2D = null
 
 func _ready():
-    lampe = Polygon2D.new()
+    lampe = Polygon2D.new(); lampe.polygon = PoolVector2Array([Vector2(0,-6), Vector2(180,-75), Vector2(180,75), Vector2(0,6)])
     lampe.visible = false
     add_child(lampe)
     corps_visuel = Node2D.new()
-    var veste = Polygon2D.new()
+    var veste = Polygon2D.new(); veste.polygon = PoolVector2Array([Vector2(-7,-11), Vector2(7,-11), Vector2(8,11), Vector2(-8,11)])
     corps_visuel.add_child(veste)
-    var tete = Polygon2D.new()
+    var tete = Polygon2D.new(); tete.polygon = PoolVector2Array([Vector2(-6,-7), Vector2(7,-7), Vector2(7,7), Vector2(-6,7)])
     corps_visuel.add_child(tete)
     var bras := Polygon2D.new(); bras.polygon = PoolVector2Array([Vector2(-6, -17), Vector2(10, -17), Vector2(10, 17), Vector2(-6, 17)]); bras.color = Color(0.28, 0.16, 0.09); corps_visuel.add_child(bras)
     veste.polygon = PoolVector2Array([Vector2(-7, -11), Vector2(7, -11), Vector2(8, 11), Vector2(-8, 11)])
     veste.color = Color(0.16, 0.58, 0.34)
     tete.polygon = PoolVector2Array([Vector2(-6, -7), Vector2(7, -7), Vector2(7, 7), Vector2(-6, 7)])
     tete.position = Vector2(3, 0); tete.color = Color(0.30, 0.17, 0.10)
-    arme_vis = Polygon2D.new(); arme_vis.position = Vector2(2, 9); corps_visuel.add_child(arme_vis); maj_visuel_arme(0)
+    arme_vis = Polygon2D.new(); arme_vis.position = Vector2(2, 9); corps_visuel.add_child(arme_vis); arme_vis.polygon = PoolVector2Array([Vector2(-2,-2), Vector2(4,-2), Vector2(4,2), Vector2(-2,2)]); arme_vis.visible = false
     add_child(corps_visuel)
     var col = CollisionShape2D.new()
     var sh = CircleShape2D.new()
