@@ -33,6 +33,9 @@ if os.path.exists(carte_p) and os.path.getsize(carte_p) > 10000:
 else:
     err("Carte OSM NC", "carte_noumea.json absent ou vide", carte_p, "Relancer aspiration Overpass")
 
+bp = os.path.join(ROOT, "triangulation", "nc_monde_propre.bin")
+if os.path.exists(bp) and os.path.getsize(bp) > 6000000: ok("Carte GPU NC", f"nc_monde_propre.bin complet ({os.path.getsize(bp)//1024} Ko)")
+else: err("Carte GPU NC", "Triangles de terre manquants", bp)
 for wav in ["tir.wav", "boom.wav", "ok.wav"]:
     wp = os.path.join(ROOT, "sons", wav)
     if os.path.exists(wp) and os.path.getsize(wp) > 100: ok("Audio WAV", f"{wav} ({os.path.getsize(wp)} octets)")

@@ -20,7 +20,6 @@ var menu_accueil = null
 
 const EscouadeScript = preload("res://monde/EscouadeEtVagues.gd")
 
-const ApercuScript = preload("res://monde/ApercuConstruction.gd")
 var LumieresScript = preload("res://monde/EclairageNuitNC.gd")
 
 const CarteScript = preload("res://scripts/CarteNC.gd")
