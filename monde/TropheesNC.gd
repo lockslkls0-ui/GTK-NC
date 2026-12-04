@@ -86,7 +86,7 @@ func _process(delta):
 		elif cat.begins_with("geo_"): val = float(inf_map.get(cat.substr(4), 0.0))
 		if val >= float(tr["cible"]):
 			debloques[tid] = true
-			if tr["cat"] != "argent": m.eco.argent += int(tr["prime"])
+			if tr["cat"] != "argent": if tr["cat"] != "argent": m.eco.argent += int(tr["prime"])
 			if m.get("hud") != null: m.hud.flash_msg("🏆 TROPHÉE DÉBLOQUÉ : " + tr["titre"] + " (+" + str(tr["prime"]) + " F) !", 4.5)
 			if m.get("audio") != null: m.audio.p_ok.play()
 			break
