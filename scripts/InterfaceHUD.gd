@@ -195,4 +195,4 @@ func maj_texte(pv : float, en : float, ess : float, est_nuit : bool, vague : int
                 break
     var moment = ("🌙 NUIT" if est_nuit else "☀️ JOUR") + h_txt + " — VAGUE " + str(vague)
     var auto_txt = "🚙 " + veh_nom + " (" + str(int(ess)) + "%)" if veh_nom != "" else "🏃 À pied ([F] Véhicule)"
-    hud_label.text = "❤️ PV: " + str(int(pv)) + " | ⚡ Énergie: " + str(int(en)) + " | ⛽ Essence: " + str(int(ess)) + "% | " + moment + "\n🔫 " + arme_nom + " (" + str(ch) + " | Rés: " + str(res) + ") [Tab/R/B] | 🤝 Escouade: " + str(nb_al) + " | " + auto_txt + "\n🪵 Bois: " + str(bois) + " | 🔩 Métal: " + str(metal) + " | 🛢️ Bidons: " + str(bidons) + " | 🥫 Vivres: " + str(vivres) + " | [L] Échelle [V] Bâtiment [E] Fouiller"
+    hud_label.text = "❤️ PV: " + str(int(pv)) + " | ⚡ Énergie: " + str(int(en)) + " | ⛽ Essence: " + str(int(ess)) + "% | " + moment + "\n🔫 " + arme_nom + " (" + str(ch) + " | Rés: " + str(res) + ") [Tab/R/B] | 🤝 Escouade: " + str(nb_al) + " | " + auto_txt
