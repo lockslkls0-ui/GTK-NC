@@ -267,7 +267,7 @@ func gagner_xp(pts : float, raison : String = ""):
 
 func gerer_combat(delta):
 	for i in range(projectiles.size() - 1, -1, -1):
-		var p = projectiles[i]; p.position += p.get_meta("dir") * 680.0 * delta; var v = p.get_meta("vie") - delta; p.set_meta("vie", v); var hit = false
+		var p = projectiles[i]; var vp : float = float(p.get_meta("vit")) if p.has_meta("vit") else 950.0; p.position += p.get_meta("dir") * vp * delta; var v = p.get_meta("vie") - delta; p.set_meta("vie", v); var hit = false
 		var msg_e = veh.verifier_explosion_pompe(p.position, pop.ennemis, joueur)
 		if msg_e != "": hud.flash_msg(msg_e); audio.p_boom.play(); hit = true
 		if p.has_meta("ennemi") and p.position.distance_to(joueur.position) < (48.0 if joueur.en_vehicule else 34.0):

@@ -69,8 +69,18 @@ func _process(delta):
         else:
             a.visible = true
             if autos_convoi.has(id_a): autos_convoi.erase(id_a)
-            if a.position.distance_to(pj) > 105.0:
-                a.look_at(pj); a.move_and_slide((pj - a.position).normalized() * 360.0)
+            var cible_chasse = null
+            for en_c in m.pop.ennemis:
+                if is_instance_valid(en_c) and en_c.position.distance_to(pj) < 680.0:
+                    cible_chasse = en_c; break
+            if cible_chasse != null:
+                if a.position.distance_to(cible_chasse.position) > 180.0:
+                    a.look_at(cible_chasse.position); a.move_and_slide((cible_chasse.position - a.position).normalized() * 390.0)
+            else:
+                var ang_f : float = float(id_a % 12) * 0.52
+                var pos_form : Vector2 = pj + Vector2(cos(ang_f), sin(ang_f)) * (115.0 + float(id_a % 3) * 28.0)
+                if a.position.distance_to(pos_form) > 35.0:
+                    a.look_at(pos_form); a.move_and_slide((pos_form - a.position).normalized() * 350.0)
     _combat_recrues_et_ennemis(m, j, delta)
     _t_draw += delta
     if _t_draw >= 0.14:

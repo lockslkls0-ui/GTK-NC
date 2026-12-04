@@ -186,6 +186,13 @@ func _draw():
             if grille_mais.has(k):
                 for ms in grille_mais[k]:
                     draw_rect(Rect2(ms - Vector2(5, 4), Vector2(10, 8)), Color(1.0, 0.82, 0.28, 0.85))
+    for fc in feux_vis:
+        var pfc : Vector2 = fc["pos"]
+        draw_circle(pfc, 22.0, Color(0.18, 0.14, 0.12, 0.85))
+        draw_line(pfc + Vector2(-14, -8), pfc + Vector2(14, 8), Color(0.45, 0.24, 0.10), 5.0)
+        draw_line(pfc + Vector2(-14, 8), pfc + Vector2(14, -8), Color(0.45, 0.24, 0.10), 5.0)
+        draw_circle(pfc, 11.0, Color(0.95, 0.32, 0.08, 0.92))
+        draw_circle(pfc + Vector2(0, -3), 6.0, Color(1.0, 0.85, 0.20, 0.96))
     for b in bombes_vis:
         draw_circle(b["pos"], 12.0, Color(0.15, 0.15, 0.18)); draw_circle(b["pos"], 5.0, Color(1.0, 0.2, 0.1))
     for cr in crateres_vis:
