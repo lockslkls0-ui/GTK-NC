@@ -7,7 +7,8 @@ var bat_id_actuel := ""
 var fouilles_faites := Dictionary()
 var salle : Node2D = null
 
-func monter_echelle(joueur : KinematicBody2D) -> String:
+func monter_echelle(joueur : KinematicBody2D, pres_bat : bool = true) -> String:
+    if not sur_toit and not pres_bat: return "❌ Approche d'une échelle contre un bâtiment pour monter sur le toit [L] !"
     sur_toit = not sur_toit
     if sur_toit:
         joueur.z_index = 13; joueur.collision_mask = 1; joueur.scale = Vector2(1.35, 1.35); joueur.cam.zoom = Vector2(1.25, 1.25)

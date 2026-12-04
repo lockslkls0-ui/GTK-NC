@@ -382,6 +382,8 @@ func _input(event):
 			KEY_TAB:
 				hud.flash_msg(armes.changer_arme())
 				joueur.maj_visuel_arme(armes.arme_idx)
+			KEY_L:
+				if not joueur.en_vehicule: hud.flash_msg(bat.monter_echelle(joueur, pres_dun_batiment()))
 			KEY_V:
 				if not joueur.en_vehicule: hud.flash_msg(bat.basculer(joueur, pres_dun_batiment()))
 			KEY_C:

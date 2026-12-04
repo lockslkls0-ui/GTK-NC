@@ -254,7 +254,7 @@ func construire_carte(_chemin_json : String):
         var cb : Vector2 = ab.pop_front()
         var clb := str(int(floor(cb.x / 12000.0))) + "_" + str(int(floor(cb.y / 12000.0)))
         if not grille_bats_rapide.has(clb): grille_bats_rapide[clb] = Array()
-        if grille_bats_rapide[clb].size() < 450: grille_bats_rapide[clb].append(rb)
+        if grille_bats_rapide[clb].size() < 2500: grille_bats_rapide[clb].append(rb)
     tous_bats.clear()
 
 func recolter_arbre_proche(pos_j : Vector2, rayon : float = 110.0) -> int:
@@ -312,7 +312,7 @@ func _process(delta):
                         var a := Array(rb)
                         if a.size() < 2: continue
                         var ctr : Vector2 = a.pop_front(); var dem : Vector2 = a.pop_front()
-                        if ctr.distance_to(j.position) < 520.0 and corps_collisions_actifs.size() < 55:
+                        if ctr.distance_to(j.position) < 750.0 and corps_collisions_actifs.size() < 120:
                             var sb = StaticBody2D.new(); sb.position = ctr; sb.collision_layer = 2; sb.collision_mask = 1
                             var cs = CollisionShape2D.new(); var sh = RectangleShape2D.new()
                             sh.extents = Vector2(max(dem.x, 8.0), max(dem.y, 8.0))
