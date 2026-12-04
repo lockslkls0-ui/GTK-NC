@@ -108,7 +108,14 @@ func _ready():
 	var ev_node := EventsScript.new(); ev_node.name = "EvenementsNC"; add_child(ev_node)
 	add_child(hud)
 	add_child(TactileScript.new())
-	add_child(BarreArmesScript.new())
+	var ba = BarreArmesScript.new()
+	ba.layer = 20
+	add_child(ba)
+	trophees_ui = TropheesScript.new()
+	trophees_ui.main_ref = self
+	add_child(trophees_ui)
+	faune_node = FauneScript.new()
+	add_child(faune_node)
 	if hud.get("save_panel") != null: hud.save_panel.main_ref = self
 	if hud.get("respawn_panel") != null: hud.respawn_panel.main_ref = self
 	hud.btn_aide.text = "⏸️ Pause [Échap]"
