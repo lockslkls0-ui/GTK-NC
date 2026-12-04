@@ -28,7 +28,7 @@ static func construire_mesh(parent : Node2D):
 		var c : int = f.get_8(); var cd : int = f.get_8(); var cx : float = f.get_float(); var cy : float = f.get_float()
 		var p0 := Vector3(f.get_float(), f.get_float(), 0.0); var p1 := Vector3(f.get_float(), f.get_float(), 0.0); var p2 := Vector3(f.get_float(), f.get_float(), 0.0)
 		if (p1 - p0).cross(p2 - p0).length_squared() < 1.0: continue
-		if p0.distance_to(p1) > 45000.0 or p1.distance_to(p2) > 45000.0 or p2.distance_to(p0) > 45000.0:
+		if p0.distance_to(p1) > 250000.0 or p1.distance_to(p2) > 250000.0 or p2.distance_to(p0) > 250000.0:
 			continue
 		if c == 1:
 			var ct := _couleur_sol_nc(cx, cy, cd)

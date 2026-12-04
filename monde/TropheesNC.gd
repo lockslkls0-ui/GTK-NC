@@ -21,21 +21,21 @@ func _add_t(id : String, titre : String, diff : String, cat : String, cible : fl
 func _generer_1020_trophees():
 	var communes := ["Houaïlou","Nouméa","Dumbéa","Païta","Le Mont-Dore","Yaté","Île des Pins","Boulouparis","La Foa","Sarraméa","Farino","Moindou","Bourail","Poya","Pouembout","Koné","Voh","Kaala-Gomen","Koumac","Poum","Bélep","Ouégoa","Pouébo","Hienghène","Touho","Poindimié","Ponérihouen","Kouaoua","Canala","Thio","Lifou","Maré","Ouvéa"]
 	for c in communes:
-		for p in range(10, 110, 10):
+		for p in [65, 75, 85, 95, 100]:
 			var diff := "🥉 Facile" if p <= 30 else ("🥈 Moyen" if p <= 70 else "🥇 Difficile")
 			_add_t("geo_" + c + "_" + str(p), "Influence " + c + " (" + str(p) + "%)", diff, "geo_" + c, float(p), p * 15)
 	for i in range(1, 251):
 		var diff := "🥉 Facile" if i <= 60 else ("🥈 Moyen" if i <= 170 else "🥇 Difficile")
-		_add_t("bois_" + str(i), "Bûcheron du Caillou #" + str(i) + " (" + str(i * 25) + " Bois)", diff, "bois", float(i * 25), 100 + i * 5)
+		_add_t("bois_" + str(i), "Bûcheron du Caillou #" + str(i) + " (" + str(i * 25) + " Bois)", diff, "bois", float(200 + i * 60), 100 + i * 5)
 	for i in range(1, 221):
 		var diff := "🥉 Facile" if i <= 50 else ("🥈 Moyen" if i <= 150 else "🥇 Difficile")
-		_add_t("arg_" + str(i), "Fortune Calédonienne #" + str(i) + " (" + str(i * 1500) + " F)", diff, "argent", float(i * 1500), 150 + i * 10)
+		_add_t("arg_" + str(i), "Fortune Calédonienne #" + str(i) + " (" + str(i * 1500) + " F)", diff, "argent", float(5000 + i * 4500), 150 + i * 10)
 	for i in range(1, 121):
 		var diff := "🥉 Facile" if i <= 25 else ("🥈 Moyen" if i <= 75 else "🥇 Difficile")
 		_add_t("niv_" + str(i), "Maître Survivant Niveau " + str(i + 1), diff, "niveau", float(i + 1), 250 + i * 20)
 	for i in range(1, 100):
 		var diff := "🥉 Facile" if i <= 25 else ("🥈 Moyen" if i <= 65 else "🥇 Difficile")
-		_add_t("met_" + str(i), "Ferrailleur de Brousse #" + str(i) + " (" + str(i * 15) + " Métal)", diff, "metal", float(i * 15), 120 + i * 8)
+		_add_t("met_" + str(i), "Ferrailleur de Brousse #" + str(i) + " (" + str(i * 15) + " Métal)", diff, "metal", float(100 + i * 35), 120 + i * 8)
 
 func _creer_ui():
 	panel = ColorRect.new(); panel.color = Color(0.04, 0.08, 0.13, 0.97)
@@ -86,7 +86,7 @@ func _process(delta):
 		elif cat.begins_with("geo_"): val = float(inf_map.get(cat.substr(4), 0.0))
 		if val >= float(tr["cible"]):
 			debloques[tid] = true
-			m.eco.argent += int(tr["prime"])
+			if tr["cat"] != "argent": m.eco.argent += int(tr["prime"])
 			if m.get("hud") != null: m.hud.flash_msg("🏆 TROPHÉE DÉBLOQUÉ : " + tr["titre"] + " (+" + str(tr["prime"]) + " F) !", 4.5)
 			if m.get("audio") != null: m.audio.p_ok.play()
 			break
